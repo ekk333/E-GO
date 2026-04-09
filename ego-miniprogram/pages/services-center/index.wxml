@@ -1,0 +1,126 @@
+<view class="services-center">
+  <view class="page-header">
+    <text class="header-logo">E · Go</text>
+    <text class="header-sub">服务中心</text>
+  </view>
+
+  <view class="top-tabs">
+    <scroll-view scroll-x="true" class="tabs-scroll">
+      <view class="tab-item {{activeTab === 'group' ? 'active' : ''}}" bindtap="switchTab" data-tab="group">
+        <text>团e团</text>
+      </view>
+      <view class="tab-item {{activeTab === 'service' ? 'active' : ''}}" bindtap="switchTab" data-tab="service">
+        <text>服务</text>
+      </view>
+      <view class="tab-item {{activeTab === 'good' ? 'active' : ''}}" bindtap="switchTab" data-tab="good">
+        <text>好物</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <swiper current="{{tabIndex}}" bindchange="swiperChange" class="content-swiper">
+    <swiper-item>
+      <view class="tab-content">
+        <view class="section-header">
+          <text class="section-title">热门团购</text>
+          <text class="section-more">查看更多</text>
+        </view>
+        <view class="group-products">
+          <view class="group-item" wx:for="{{groupProducts}}" wx:key="id">
+            <image src="{{item.image}}" mode="aspectFill" class="group-image" />
+            <text class="group-name">{{item.name}}</text>
+            <view class="group-price">
+              <text class="group-current">¥{{item.currentPrice}}</text>
+              <text class="group-original">¥{{item.originalPrice}}</text>
+            </view>
+            <view class="group-progress">
+              <view class="progress-bar">
+                <view class="progress-fill" style="width: {{item.progress}}%"></view>
+              </view>
+              <text class="progress-text">已拼{{item.sold}}件</text>
+            </view>
+            <button class="btn-join" bindtap="joinGroup" data-id="{{item.id}}">立即参团</button>
+          </view>
+        </view>
+      </view>
+    </swiper-item>
+
+    <swiper-item>
+      <view class="tab-content">
+        <view class="service-catalog">
+          <view class="catalog-item" bindtap="goToService" data-type="fish-sheep" style="background-color: #4CAF50;">
+            <text>体能教培</text>
+          </view>
+          <view class="catalog-item" bindtap="goToService" data-type="top-food" style="background-color: #2196F3;">
+            <text>霸榜美食</text>
+          </view>
+          <view class="catalog-item" bindtap="goToService" data-type="attitude" style="background-color: #FF9800;">
+            <text>玩出态度</text>
+          </view>
+          <view class="catalog-item" bindtap="goToService" data-type="home-beauty" style="background-color: #9C27B0;">
+            <text>家个美好</text>
+          </view>
+        </view>
+
+        <view class="section-header">
+          <text class="section-title">推荐服务</text>
+          <text class="section-more">查看更多</text>
+        </view>
+        <view class="service-products">
+          <view class="service-item" wx:for="{{serviceProducts}}" wx:key="id">
+            <image src="{{item.image}}" mode="aspectFill" class="service-image" />
+            <text class="service-name">{{item.name}}</text>
+            <text class="service-desc">{{item.description}}</text>
+            <text class="service-price">¥{{item.price}}</text>
+            <view class="service-actions">
+              <button class="btn-order" bindtap="orderService" data-id="{{item.id}}">立即订购</button>
+              <button class="btn-reserve" bindtap="reserveService" data-id="{{item.id}}">立即预约</button>
+            </view>
+          </view>
+        </view>
+      </view>
+    </swiper-item>
+
+    <swiper-item>
+      <view class="tab-content">
+        <view class="section-header">
+          <text class="section-title">精选好物</text>
+        </view>
+        <view class="good-products">
+          <view
+            class="good-item"
+            wx:for="{{goodProducts}}"
+            wx:key="id"
+            bindtap="onGoodClick"
+            data-id="{{item.id}}"
+          >
+            <image src="{{item.image}}" mode="aspectFill" class="good-image" lazy-load="true" />
+            <view class="good-body">
+              <view class="product-title-row">
+                <text class="good-name">{{item.name}}</text>
+                <text class="spec-tag" wx:if="{{item.spec}}">{{item.spec}}</text>
+              </view>
+              <view class="good-desc" wx:if="{{item.description}}">
+                <text class="desc-text">{{item.description}}</text>
+              </view>
+              <view class="good-meta">
+                <view class="price-row" wx:if="{{item.groupPrice}}">
+                  <text class="price-label">团购价</text>
+                  <text class="price-current">¥{{item.groupPrice}}</text>
+                </view>
+                <view class="price-row" wx:else>
+                  <text class="price-label">零售价</text>
+                  <text class="price-current">¥{{item.retailPrice}}</text>
+                </view>
+              </view>
+              <view class="good-stats">
+                <text class="sales-text">已售{{item.sales}}件</text>
+                <text class="good-review" wx:if="{{item.goodReviews > 0}}">好评{{item.goodReviews}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </swiper-item>
+  </swiper>
+</view>

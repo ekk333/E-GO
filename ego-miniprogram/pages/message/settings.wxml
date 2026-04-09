@@ -1,0 +1,208 @@
+<view class="message-settings">
+  <view class="header-bar">
+    <text class="header-title">消息设置</text>
+  </view>
+
+  <view class="settings-section">
+    <view class="section-title">消息类型订阅</view>
+    <view class="setting-list">
+      <view class="setting-item">
+        <view class="setting-left">
+          <view class="setting-icon system">📢</view>
+          <view class="setting-info">
+            <text class="setting-name">系统通知</text>
+            <text class="setting-desc">系统升级、维护等重要通知</text>
+          </view>
+        </view>
+        <switch checked="{{settings.system}}" bindchange="toggleSetting" data-type="system" />
+      </view>
+
+      <view class="setting-item">
+        <view class="setting-left">
+          <view class="setting-icon order">📦</view>
+          <view class="setting-info">
+            <text class="setting-name">订单通知</text>
+            <text class="setting-desc">订单支付、发货、取货等通知</text>
+          </view>
+        </view>
+        <switch checked="{{settings.order}}" bindchange="toggleSetting" data-type="order" />
+      </view>
+
+      <view class="setting-item">
+        <view class="setting-left">
+          <view class="setting-icon after_sale">🔄</view>
+          <view class="setting-info">
+            <text class="setting-name">售后通知</text>
+            <text class="setting-desc">售后进度、退款等通知</text>
+          </view>
+        </view>
+        <switch checked="{{settings.after_sale}}" bindchange="toggleSetting" data-type="after_sale" />
+      </view>
+
+      <view class="setting-item">
+        <view class="setting-left">
+          <view class="setting-icon promotion">🏆</view>
+          <view class="setting-info">
+            <text class="setting-name">晋升通知</text>
+            <text class="setting-desc">晋升进度、晋升成功等通知</text>
+          </view>
+        </view>
+        <switch checked="{{settings.promotion}}" bindchange="toggleSetting" data-type="promotion" />
+      </view>
+
+      <view class="setting-item">
+        <view class="setting-left">
+          <view class="setting-icon commission">💰</view>
+          <view class="setting-info">
+            <text class="setting-name">佣金通知</text>
+            <text class="setting-desc">佣金到账、提现等通知</text>
+          </view>
+        </view>
+        <switch checked="{{settings.commission}}" bindchange="toggleSetting" data-type="commission" />
+      </view>
+
+      <view class="setting-item">
+        <view class="setting-left">
+          <view class="setting-icon activity">🎁</view>
+          <view class="setting-info">
+            <text class="setting-name">活动通知</text>
+            <text class="setting-desc">限时活动、优惠信息等通知</text>
+          </view>
+        </view>
+        <switch checked="{{settings.activity}}" bindchange="toggleSetting" data-type="activity" />
+      </view>
+
+      <view class="setting-item">
+        <view class="setting-left">
+          <view class="setting-icon store">🏪</view>
+          <view class="setting-info">
+            <text class="setting-name">门店通知</text>
+            <text class="setting-desc">门店上新、促销等通知</text>
+          </view>
+        </view>
+        <switch checked="{{settings.store}}" bindchange="toggleSetting" data-type="store" />
+      </view>
+
+      <view class="setting-item">
+        <view class="setting-left">
+          <view class="setting-icon group">👥</view>
+          <view class="setting-info">
+            <text class="setting-name">拼团通知</text>
+            <text class="setting-desc">拼团进度、成团/失败等通知</text>
+          </view>
+        </view>
+        <switch checked="{{settings.group}}" bindchange="toggleSetting" data-type="group" />
+      </view>
+    </view>
+  </view>
+
+  <view class="settings-section">
+    <view class="section-title">通知提醒方式</view>
+    <view class="setting-list">
+      <view class="setting-item">
+        <view class="setting-left">
+          <view class="setting-icon">🔔</view>
+          <view class="setting-info">
+            <text class="setting-name">声音</text>
+            <text class="setting-desc">收到消息时播放提示音</text>
+          </view>
+        </view>
+        <switch checked="{{messageSettings.sound}}" bindchange="toggleNotification" data-key="sound" />
+      </view>
+
+      <view class="setting-item">
+        <view class="setting-left">
+          <view class="setting-icon">📳</view>
+          <view class="setting-info">
+            <text class="setting-name">震动</text>
+            <text class="setting-desc">收到消息时震动提醒</text>
+          </view>
+        </view>
+        <switch checked="{{messageSettings.vibration}}" bindchange="toggleNotification" data-key="vibration" />
+      </view>
+
+      <view class="setting-item">
+        <view class="setting-left">
+          <view class="setting-icon">🌙</view>
+          <view class="setting-info">
+            <text class="setting-name">免打扰模式</text>
+            <text class="setting-desc">在指定时间段内不提醒</text>
+          </view>
+        </view>
+        <switch checked="{{messageSettings.disturbMode}}" bindchange="toggleDisturbMode" />
+      </view>
+
+      <view class="setting-item" wx:if="{{messageSettings.disturbMode}}">
+        <view class="setting-left">
+          <view class="setting-icon">⏰</view>
+          <view class="setting-info">
+            <text class="setting-name">免打扰时段</text>
+            <text class="setting-desc">{{messageSettings.disturbStart}} - {{messageSettings.disturbEnd}}</text>
+          </view>
+        </view>
+        <text class="setting-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="settings-section">
+    <view class="section-title">消息管理</view>
+    <view class="setting-list">
+      <view class="setting-item" bindtap="clearReadMessages">
+        <view class="setting-left">
+          <view class="setting-icon">🗑️</view>
+          <view class="setting-info">
+            <text class="setting-name">清空已读消息</text>
+            <text class="setting-desc">删除所有已读消息，释放空间</text>
+          </view>
+        </view>
+        <text class="setting-arrow">›</text>
+      </view>
+
+      <view class="setting-item" bindtap="clearAllMessages">
+        <view class="setting-left">
+          <view class="setting-icon danger">⚠️</view>
+          <view class="setting-info">
+            <text class="setting-name danger">清空全部消息</text>
+            <text class="setting-desc">谨慎操作，清空后无法恢复</text>
+          </view>
+        </view>
+        <text class="setting-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="settings-section">
+    <view class="section-title">其他设置</view>
+    <view class="setting-list">
+      <view class="setting-item">
+        <view class="setting-left">
+          <view class="setting-icon">📅</view>
+          <view class="setting-info">
+            <text class="setting-name">消息保留</text>
+            <text class="setting-desc">未读消息保留7天，过期自动归档</text>
+          </view>
+        </view>
+        <text class="setting-value">7天</text>
+      </view>
+
+      <view class="setting-item" bindtap="resetSettings">
+        <view class="setting-left">
+          <view class="setting-icon">🔄</view>
+          <view class="setting-info">
+            <text class="setting-name">恢复默认设置</text>
+            <text class="setting-desc">将所有设置恢复为默认状态</text>
+          </view>
+        </view>
+        <text class="setting-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="settings-tip">
+    <text class="tip-title">温馨提示</text>
+    <text class="tip-content">1. 关闭消息类型订阅后将不再收到该类消息的通知
+2. 免打扰模式下，重要订单消息仍会强提醒
+3. 超过7天未读的消息将自动移至历史消息</text>
+  </view>
+</view>

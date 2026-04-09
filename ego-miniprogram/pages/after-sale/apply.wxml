@@ -1,0 +1,121 @@
+<view class="after-sale-apply" wx:if="{{order}}">
+  <view class="order-summary">
+    <view class="summary-header">
+      <text class="summary-title">订单信息</text>
+    </view>
+    <view class="product-item" wx:for="{{order.products}}" wx:key="productId">
+      <image src="{{product.image}}" mode="aspectFill" class="product-image" />
+      <view class="product-info">
+        <text class="product-name">{{product.name}}</text>
+        <text class="product-spec">{{product.spec}}</text>
+        <view class="product-price-row">
+          <text class="product-price">¥{{product.price}}</text>
+          <text class="product-quantity">x{{product.quantity}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="section-title">售后类型</view>
+    <view class="type-options">
+      <view
+        class="type-option {{afterSaleType === 'refund' ? 'selected' : ''}}"
+        bindtap="selectAfterSaleType"
+        data-value="refund"
+      >
+        <text class="type-label">仅退款</text>
+        <text class="type-desc">未收到货或商家同意</text>
+      </view>
+      <view
+        class="type-option {{afterSaleType === 'return_refund' ? 'selected' : ''}}"
+        bindtap="selectAfterSaleType"
+        data-value="return_refund"
+      >
+        <text class="type-label">退货退款</text>
+        <text class="type-desc">需退货并退款</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="section-title">退款原因</view>
+    <picker
+      mode="selector"
+      range="{{reasons}}"
+      bindchange="bindReasonChange"
+      value="{{reasonIndex}}"
+    >
+      <view class="picker-row">
+        <text class="picker-value">{{reasons[reasonIndex]}}</text>
+        <text class="picker-arrow">›</text>
+      </view>
+    </picker>
+  </view>
+
+  <view class="form-section">
+    <view class="section-title">退款金额</view>
+    <view class="amount-input-row">
+      <text class="currency-symbol">¥</text>
+      <input
+        class="amount-input"
+        type="digit"
+        value="{{refundAmount}}"
+        bindinput="bindAmountInput"
+        placeholder="0.00"
+      />
+      <text class="max-amount">最高 ¥{{maxRefundAmount}}</text>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="section-title">问题描述</view>
+    <textarea
+      class="description-input"
+      placeholder="请详细描述您遇到的问题（至少10个字）"
+      value="{{description}}"
+      bindinput="bindDescriptionInput"
+      maxlength="500"
+    />
+    <text class="char-count">{{description.length}}/500</text>
+  </view>
+
+  <view class="form-section">
+    <view class="section-title">上传凭证（选填，最多5张）</view>
+    <view class="image-list">
+      <view class="image-item" wx:for="{{images}}" wx:key="index">
+        <image src="{{item}}" mode="aspectFill" bindtap="previewImage" data-url="{{item}}" />
+        <view class="delete-btn" bindtap="deleteImage" data-index="{{index}}">×</view>
+      </view>
+      <view class="add-image" bindtap="chooseImage" wx:if="{{images.length < 5}}">
+        <text class="add-icon">+</text>
+        <text class="add-text">添加图片</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="agreement-row">
+    <view class="checkbox-row" bindtap="toggleAgreement">
+      <view class="checkbox {{agreementChecked ? 'checked' : ''}}">
+        <text class="check-icon" wx:if="{{agreementChecked}}">✓</text>
+      </view>
+      <view class="agreement-text">
+        <text>我已阅读并同意</text>
+        <text class="agreement-link" bindtap="viewAgreement">《售后协议》</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="submit-section">
+    <button class="submit-btn {{agreementChecked ? '' : 'disabled'}}" bindtap="submitApply">
+      提交申请
+    </button>
+  </view>
+</view>
+
+<view class="after-sale-apply empty" wx:if="{{!order}}">
+  <view class="empty-state">
+    <text class="empty-text">订单不存在</text>
+    <view class="empty-btn" bindtap="goBack">返回</view>
+  </view>
+</view>

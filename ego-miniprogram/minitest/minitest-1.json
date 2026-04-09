@@ -1,0 +1,336 @@
+{
+  "meta": {
+    "caseId": "2f3b0344-17a0-4a89-9a2e-291c1e5ba681",
+    "caseName": "minitest-1",
+    "remarks": "",
+    "version": "0.0.1",
+    "startTime": 1775418337022,
+    "endTime": 1775418396290,
+    "appid": "wx7c7790a2c862c23e",
+    "casePath": "",
+    "caseType": "normal",
+    "commonParams": [
+      {
+        "key": "1775418396392",
+        "name": "",
+        "value": ""
+      }
+    ]
+  },
+  "env": {
+    "wxapplibVersion": "3.15.1",
+    "devtoolsVersion": "2.01.2510280",
+    "openid": "o6zAJs9C9sEsjYQTEkhswVCJsaaY",
+    "entry": {
+      "path": "pages/index/index",
+      "query": "",
+      "scene": 1001
+    },
+    "mock": [
+      "none"
+    ],
+    "maxWaitFor": 10000,
+    "ignoreSelectors": [],
+    "mockAPIs": [],
+    "cleanCache": [
+      "none"
+    ],
+    "groupTouch": false,
+    "replaySetting": {
+      "screenshot": "none"
+    },
+    "simulatorType": "wechat",
+    "device": "iPhone 12/13 (Pro)",
+    "recordAPIs": []
+  },
+  "commands": [
+    {
+      "layer": "tool",
+      "commandType": "operate",
+      "command": "startRecord",
+      "waitfor": 0,
+      "timeStamp": 1775418337022,
+      "desc": ""
+    },
+    {
+      "tagName": "text",
+      "command": "touchstart",
+      "target": "/view/scroll-view/view/view/view[4]/view[1]/text",
+      "value": null,
+      "childName": "main",
+      "path": "pages/index/index",
+      "text": "东",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 274.0313720703125,
+            "clientY": 371.8905944824219,
+            "force": 1,
+            "pageX": 274.0313720703125,
+            "pageY": 371.8905944824219,
+            "screenX": 1147,
+            "screenY": 409
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 274.0313720703125,
+            "clientY": 371.8905944824219,
+            "force": 1,
+            "pageX": 274.0313720703125,
+            "pageY": 371.8905944824219,
+            "screenX": 1147,
+            "screenY": 409
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/view/scroll-view/view/view/view[4]/view[1]/text"
+      ],
+      "timeStamp": 43922,
+      "waitfor": 10000,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "text",
+      "command": "touchend",
+      "target": "/view/scroll-view/view/view/view[4]/view[1]/text",
+      "value": null,
+      "childName": "main",
+      "path": "pages/index/index",
+      "text": "东",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 274.0313720703125,
+            "clientY": 371.8905944824219,
+            "pageX": 274.0313720703125,
+            "pageY": 371.8905944824219,
+            "screenX": 1147,
+            "screenY": 409
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "/view/scroll-view/view/view/view[4]/view[1]/text"
+      ],
+      "timeStamp": 44015,
+      "waitfor": 93,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "text",
+      "command": "tap",
+      "target": "/view/scroll-view/view/view/view[4]/view[1]/text",
+      "value": null,
+      "childName": "main",
+      "path": "pages/index/index",
+      "text": "东",
+      "eventData": {
+        "detail": {
+          "x": 274.0313720703125,
+          "y": 371.8905944824219
+        },
+        "changedTouches": [
+          {
+            "clientX": 274.0313720703125,
+            "clientY": 371.8905944824219,
+            "force": 1,
+            "pageX": 274.0313720703125,
+            "pageY": 371.8905944824219,
+            "screenX": 1147,
+            "screenY": 409
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 274.0313720703125,
+            "clientY": 371.8905944824219,
+            "force": 1,
+            "pageX": 274.0313720703125,
+            "pageY": 371.8905944824219,
+            "screenX": 1147,
+            "screenY": 409
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/view/scroll-view/view/view/view[4]/view[1]/text"
+      ],
+      "timeStamp": 44016,
+      "waitfor": 1,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "",
+      "command": "scroll",
+      "target": "/",
+      "path": "pages/product/detail",
+      "eventData": {
+        "scrollDetail": {
+          "scrollTop": 231,
+          "scrollLeft": 0
+        }
+      },
+      "targetCandidates": [],
+      "timeStamp": 47660,
+      "waitfor": 3644,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "text",
+      "command": "touchstart",
+      "target": "/view/view/view[2]/view[2]/view/view[2]/view/text",
+      "value": null,
+      "childName": "main",
+      "path": "pages/product/detail",
+      "text": "立即参团",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 327.25,
+            "clientY": 360.609375,
+            "force": 1,
+            "pageX": 327.25,
+            "pageY": 591.609375,
+            "screenX": 1180,
+            "screenY": 402
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 327.25,
+            "clientY": 360.609375,
+            "force": 1,
+            "pageX": 327.25,
+            "pageY": 591.609375,
+            "screenX": 1180,
+            "screenY": 402
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/view/view/view[2]/view[2]/view/view[2]/view/text"
+      ],
+      "timeStamp": 49028,
+      "waitfor": 1368,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "text",
+      "command": "touchend",
+      "target": "/view/view/view[2]/view[2]/view/view[2]/view/text",
+      "value": null,
+      "childName": "main",
+      "path": "pages/product/detail",
+      "text": "立即参团",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 327.25,
+            "clientY": 360.609375,
+            "pageX": 327.25,
+            "pageY": 591.609375,
+            "screenX": 1180,
+            "screenY": 402
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "/view/view/view[2]/view[2]/view/view[2]/view/text"
+      ],
+      "timeStamp": 49126,
+      "waitfor": 98,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "text",
+      "command": "tap",
+      "target": "/view/view/view[2]/view[2]/view/view[2]/view/text",
+      "value": null,
+      "childName": "main",
+      "path": "pages/product/detail",
+      "text": "立即参团",
+      "eventData": {
+        "detail": {
+          "x": 327.25,
+          "y": 591.609375
+        },
+        "changedTouches": [
+          {
+            "clientX": 327.25,
+            "clientY": 360.609375,
+            "force": 1,
+            "pageX": 327.25,
+            "pageY": 591.609375,
+            "screenX": 1180,
+            "screenY": 402
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 327.25,
+            "clientY": 360.609375,
+            "force": 1,
+            "pageX": 327.25,
+            "pageY": 591.609375,
+            "screenX": 1180,
+            "screenY": 402
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/view/view/view[2]/view[2]/view/view[2]/view/text"
+      ],
+      "timeStamp": 49129,
+      "waitfor": 3,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "",
+      "command": "scroll",
+      "target": "/",
+      "path": "pages/product/detail",
+      "eventData": {
+        "scrollDetail": {
+          "scrollTop": 0,
+          "scrollLeft": 0
+        }
+      },
+      "targetCandidates": [],
+      "timeStamp": 55570,
+      "waitfor": 6441,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "timeStamp": 59268,
+      "waitfor": 3698,
+      "desc": "",
+      "layer": "tool",
+      "commandType": "operate",
+      "command": "stopRecord"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "秒杀活动管理",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black",
+  "backgroundTextStyle": "dark",
+  "enablePullDownRefresh": true
+}

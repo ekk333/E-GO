@@ -1,0 +1,136 @@
+<view class="team-page">
+  <view class="team-header">
+    <view class="header-main">
+      <view class="team-title">
+        <text class="title-text">👥 团队裂变中心</text>
+      </view>
+      <view class="growth-badge">
+        <text class="growth-icon">📈</text>
+        <text class="growth-text">本月增长 {{teamStats.monthlyGrowth}} 人</text>
+      </view>
+    </view>
+    <view class="team-overview">
+      <view class="overview-item">
+        <text class="overview-value">{{teamStats.totalMembers}}</text>
+        <text class="overview-label">团队成员</text>
+      </view>
+      <view class="overview-divider"></view>
+      <view class="overview-item">
+        <text class="overview-value">{{teamStats.activeMembers}}</text>
+        <text class="overview-label">活跃成员</text>
+      </view>
+      <view class="overview-divider"></view>
+      <view class="overview-item">
+        <text class="overview-value">{{teamStats.subLeaders}}</text>
+        <text class="overview-label">下级团长</text>
+      </view>
+    </view>
+    <view class="team-reward">
+      <view class="reward-item">
+        <text class="reward-label">团队订单</text>
+        <text class="reward-value">{{teamStats.teamOrders}} 单</text>
+      </view>
+      <view class="reward-item">
+        <text class="reward-label">团队业绩</text>
+        <text class="reward-value">¥{{teamStats.teamAmount}}</text>
+      </view>
+      <view class="reward-item highlight">
+        <text class="reward-label">团队奖励</text>
+        <text class="reward-value">¥{{teamStats.teamReward}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tab-section">
+    <view class="tab-bar">
+      <view class="tab-item {{currentTab === 'members' ? 'active' : ''}}" bindtap="switchTab" data-tab="members">
+        <text class="tab-text">成员列表</text>
+      </view>
+      <view class="tab-item {{currentTab === 'reward' ? 'active' : ''}}" bindtap="switchTab" data-tab="reward">
+        <text class="tab-text">奖励明细</text>
+      </view>
+    </view>
+
+    <view class="tab-content" wx:if="{{currentTab === 'members'}}">
+      <view class="member-list">
+        <view class="member-item" wx:for="{{members}}" wx:key="id" bindtap="viewMemberDetail" data-memberid="{{item.id}}">
+          <view class="member-avatar-wrapper">
+            <image src="{{item.avatar}}" class="member-avatar" />
+            <view class="member-status {{item.isActive ? 'active' : 'inactive'}}"></view>
+          </view>
+          <view class="member-info">
+            <view class="member-header">
+              <text class="member-name">{{item.nickname}}</text>
+              <view class="member-level {{item.level === '团长' ? 'leader' : ''}}">{{item.level}}</view>
+            </view>
+            <text class="member-meta">加入于 {{item.joinDate}}</text>
+            <view class="member-stats">
+              <text class="stat-item">订单 {{item.orders}}</text>
+              <text class="stat-item">业绩 ¥{{item.amount}}</text>
+              <text class="stat-item">奖励 ¥{{item.reward}}</text>
+            </view>
+          </view>
+          <text class="member-arrow">›</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="tab-content" wx:if="{{currentTab === 'reward'}}">
+      <view class="reward-list">
+        <view class="reward-item" wx:for="{{rewardHistory}}" wx:key="id">
+          <view class="reward-left">
+            <text class="reward-member">{{item.memberName}}</text>
+            <text class="reward-time">{{item.time}}</text>
+          </view>
+          <view class="reward-right">
+            <text class="reward-detail">订单 ¥{{item.orderAmount}}</text>
+            <text class="reward-amount">+¥{{item.reward}}</text>
+            <text class="reward-status {{item.status === '已到账' ? 'success' : 'pending'}}">{{item.status}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="member-detail-modal {{showMemberDetail ? 'show' : ''}}" wx:if="{{selectedMember}}">
+    <view class="modal-mask" bindtap="closeMemberDetail"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">成员详情</text>
+        <text class="modal-close" bindtap="closeMemberDetail">✕</text>
+      </view>
+      <view class="modal-body">
+        <view class="detail-user">
+          <view class="detail-avatar-wrapper">
+            <image src="{{selectedMember.avatar}}" class="detail-avatar" />
+            <view class="detail-level {{selectedMember.level === '团长' ? 'leader' : ''}}">{{selectedMember.level}}</view>
+          </view>
+          <text class="detail-name">{{selectedMember.nickname}}</text>
+          <text class="detail-join">加入于 {{selectedMember.joinDate}}</text>
+        </view>
+        <view class="detail-stats">
+          <view class="detail-stat-item">
+            <text class="stat-value">{{selectedMember.orders}}</text>
+            <text class="stat-label">订单数</text>
+          </view>
+          <view class="detail-stat-item">
+            <text class="stat-value">¥{{selectedMember.amount}}</text>
+            <text class="stat-label">成交金额</text>
+          </view>
+          <view class="detail-stat-item">
+            <text class="stat-value">¥{{selectedMember.reward}}</text>
+            <text class="stat-label">带来奖励</text>
+          </view>
+        </view>
+        <view class="detail-status">
+          <text class="status-label">当前状态：</text>
+          <text class="status-value {{selectedMember.isActive ? 'active' : 'inactive'}}">{{selectedMember.isActive ? '活跃' : '不活跃'}}</text>
+        </view>
+        <view class="detail-actions">
+          <view class="action-btn" bindtap="callMember">📞 联系</view>
+          <view class="action-btn primary" bindtap="viewMemberOrders" data-memberid="{{selectedMember.id}}">📋 订单</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

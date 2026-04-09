@@ -1,0 +1,137 @@
+<view class="container">
+  <view class="header-bar">
+    <text class="header-title">客服会话</text>
+    <view class="header-actions">
+      <view class="action-btn" bindtap="goToAccount">账号</view>
+      <view class="action-btn" bindtap="goToStats">统计</view>
+    </view>
+  </view>
+
+  <view class="stats-bar">
+    <view class="stat-item">
+      <text class="stat-value">{{statistics.pending || 0}}</text>
+      <text class="stat-label">待回复</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{statistics.processing || 0}}</text>
+      <text class="stat-label">处理中</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{statistics.total || 0}}</text>
+      <text class="stat-label">总计</text>
+    </view>
+  </view>
+
+  <view class="filter-bar">
+    <view class="filter-tabs">
+      <view
+        class="filter-tab {{activeFilter === item.id ? 'active' : ''}}"
+        wx:for="{{filterTabs}}"
+        wx:key="id"
+        bindtap="switchFilter"
+        data-id="{{item.id}}"
+      >
+        {{item.name}}
+      </view>
+    </view>
+  </view>
+
+  <view class="search-bar">
+    <input
+      class="search-input"
+      type="text"
+      placeholder="搜索用户/订单/消息..."
+      value="{{searchKeyword}}"
+      bindinput="onSearchInput"
+    />
+  </view>
+
+  <scroll-view class="list-scroll" scroll-y>
+    <view class="conversation-list">
+      <view
+        class="conversation-card"
+        wx:for="{{filteredList}}"
+        wx:key="id"
+        bindtap="goToChat"
+        data-id="{{item.id}}"
+      >
+        <view class="card-left">
+          <view class="avatar {{item.unreadCount > 0 ? 'unread' : ''}}">
+            <text>{{item.customerName.substr(0, 1)}}</text>
+            <view class="unread-badge" wx:if="{{item.unreadCount > 0}}">{{item.unreadCount}}</view>
+          </view>
+        </view>
+
+        <view class="card-main">
+          <view class="card-header">
+            <view class="customer-info">
+              <text class="customer-name">{{item.customerName}}</text>
+              <text class="type-tag {{item.type}}">{{item.typeName}}</text>
+            </view>
+            <text class="time">{{item.lastMessageTime}}</text>
+          </view>
+
+          <view class="card-body">
+            <text class="last-message {{item.unreadClass}}">{{item.lastMessage}}</text>
+          </view>
+
+          <view class="card-footer">
+            <text class="order-info" wx:if="{{item.orderNo}}">订单: {{item.orderNo}}</text>
+            <text class="service-info">{{item.serviceName}} · {{item.messageCount}}条消息</text>
+          </view>
+        </view>
+
+        <view class="card-right" catchtap="showConversationDetail" data-id="{{item.id}}">
+          <view class="status-dot {{item.status}}"></view>
+        </view>
+      </view>
+
+      <view class="empty-state" wx:if="{{filteredList.length === 0}}">
+        <text class="empty-icon">💬</text>
+        <text class="empty-text">暂无会话</text>
+      </view>
+    </view>
+  </scroll-view>
+</view>
+
+<view class="detail-modal {{showDetailModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeDetailModal"></view>
+  <view class="modal-content small">
+    <view class="modal-header">
+      <text class="modal-title">会话详情</text>
+      <text class="modal-close" bindtap="closeDetailModal">×</text>
+    </view>
+    <view class="modal-body" wx:if="{{currentConversation}}">
+      <view class="detail-section">
+        <view class="detail-row">
+          <text class="detail-label">用户</text>
+          <text class="detail-value">{{currentConversation.customerName}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">电话</text>
+          <text class="detail-value">{{currentConversation.customerPhone}}</text>
+        </view>
+        <view class="detail-row" wx:if="{{currentConversation.orderNo}}">
+          <text class="detail-label">订单</text>
+          <text class="detail-value">{{currentConversation.orderNo}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">客服</text>
+          <text class="detail-value">{{currentConversation.serviceName}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">类型</text>
+          <text class="detail-value">{{currentConversation.typeName}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">消息数</text>
+          <text class="detail-value">{{currentConversation.messageCount}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="modal-footer">
+      <view class="action-btn" bindtap="transferConversation">转接</view>
+      <view class="action-btn danger" bindtap="closeConversation">关闭会话</view>
+    </view>
+  </view>
+</view>

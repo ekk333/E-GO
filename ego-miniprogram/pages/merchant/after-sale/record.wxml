@@ -1,0 +1,180 @@
+<view class="container">
+  <view class="stats-card">
+    <view class="stats-title">退款统计</view>
+    <view class="stats-grid">
+      <view class="stats-item">
+        <text class="stats-value">{{statistics.totalAmount}}</text>
+        <text class="stats-label">退款总额</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-value">{{statistics.refundCount}}</text>
+        <text class="stats-label">退款笔数</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-value">{{statistics.rejectCount}}</text>
+        <text class="stats-label">拒绝笔数</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-value">{{statistics.totalCount}}</text>
+        <text class="stats-label">总记录</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="filter-bar">
+    <view class="filter-tabs">
+      <view
+        class="filter-tab {{activeFilter === item.id ? 'active' : ''}}"
+        wx:for="{{filterTabs}}"
+        wx:key="id"
+        bindtap="switchFilter"
+        data-id="{{item.id}}"
+      >
+        {{item.name}}
+      </view>
+    </view>
+    <view class="filter-actions">
+      <view class="action-text" bindtap="goToList">待处理</view>
+    </view>
+  </view>
+
+  <view class="date-filter">
+    <view
+      class="date-btn {{dateRange === 'all' ? 'active' : ''}}"
+      bindtap="switchDateRange"
+      data-id="all"
+    >全部</view>
+    <view
+      class="date-btn {{dateRange === 'today' ? 'active' : ''}}"
+      bindtap="switchDateRange"
+      data-id="today"
+    >今日</view>
+    <view
+      class="date-btn {{dateRange === 'week' ? 'active' : ''}}"
+      bindtap="switchDateRange"
+      data-id="week"
+    >近7天</view>
+    <view
+      class="date-btn {{dateRange === 'month' ? 'active' : ''}}"
+      bindtap="switchDateRange"
+      data-id="month"
+    >近30天</view>
+  </view>
+
+  <scroll-view class="list-scroll" scroll-y>
+    <view class="record-list">
+      <view
+        class="record-card"
+        wx:for="{{filteredList}}"
+        wx:key="id"
+        bindtap="showRecordDetail"
+        data-id="{{item.id}}"
+      >
+        <view class="card-header">
+          <view class="order-info">
+            <text class="order-no">{{item.orderNo}}</text>
+            <text class="type-tag {{item.type}}">{{item.typeText}}</text>
+          </view>
+          <view class="status-badge {{item.status}}">
+            <text>{{item.statusText}}</text>
+          </view>
+        </view>
+
+        <view class="card-body">
+          <view class="product-info">
+            <text class="product-name">{{item.productName}}</text>
+            <text class="reason">{{item.reason}}</text>
+          </view>
+          <view class="amount-info">
+            <text class="amount-value">¥{{item.amount}}</text>
+            <text class="refund-amount" wx:if="{{item.refundAmount}}">实退: ¥{{item.refundAmount}}</text>
+          </view>
+        </view>
+
+        <view class="card-footer">
+          <text class="apply-time">申请: {{item.applyTime}}</text>
+          <text class="process-time" wx:if="{{item.processTime}}">处理: {{item.processTime}}</text>
+        </view>
+      </view>
+
+      <view class="empty-state" wx:if="{{filteredList.length === 0}}">
+        <text class="empty-icon">📋</text>
+        <text class="empty-text">暂无售后记录</text>
+      </view>
+    </view>
+  </scroll-view>
+</view>
+
+<view class="detail-modal {{showDetailModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeDetailModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">售后记录详情</text>
+      <text class="modal-close" bindtap="closeDetailModal">×</text>
+    </view>
+    <scroll-view class="modal-body" scroll-y wx:if="{{currentRecord}}">
+      <view class="detail-section">
+        <view class="detail-title">订单信息</view>
+        <view class="detail-row">
+          <text class="detail-label">订单编号</text>
+          <text class="detail-value">{{currentRecord.orderNo}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">售后类型</text>
+          <text class="detail-value">{{currentRecord.typeText}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">申请时间</text>
+          <text class="detail-value">{{currentRecord.applyTime}}</text>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <view class="detail-title">商品信息</view>
+        <view class="detail-row">
+          <text class="detail-label">商品名称</text>
+          <text class="detail-value">{{currentRecord.productName}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">申请金额</text>
+          <text class="detail-value">¥{{currentRecord.amount}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">用户姓名</text>
+          <text class="detail-value">{{currentRecord.customerName}}</text>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <view class="detail-title">售后原因</view>
+        <view class="reason-box">
+          <text class="reason-text">{{currentRecord.reason}}</text>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <view class="detail-title">处理结果</view>
+        <view class="detail-row">
+          <text class="detail-label">状态</text>
+          <text class="detail-value {{currentRecord.status === 'completed' ? 'success' : 'error'}}">{{currentRecord.statusText}}</text>
+        </view>
+        <view class="detail-row" wx:if="{{currentRecord.processTime}}">
+          <text class="detail-label">处理时间</text>
+          <text class="detail-value">{{currentRecord.processTime}}</text>
+        </view>
+        <view class="detail-row" wx:if="{{currentRecord.refundAmount}}">
+          <text class="detail-label">退款金额</text>
+          <text class="detail-value highlight">¥{{currentRecord.refundAmount}}</text>
+        </view>
+        <view class="detail-row" wx:if="{{currentRecord.refundTime}}">
+          <text class="detail-label">退款时间</text>
+          <text class="detail-value">{{currentRecord.refundTime}}</text>
+        </view>
+        <view class="detail-row" wx:if="{{currentRecord.rejectReason}}">
+          <text class="detail-label">拒绝原因</text>
+          <text class="detail-value error">{{currentRecord.rejectReason}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>

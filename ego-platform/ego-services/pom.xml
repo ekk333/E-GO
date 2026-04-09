@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.ego</groupId>
+        <artifactId>ego-platform</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>ego-services</artifactId>
+    <packaging>pom</packaging>
+    <name>E-GO Services</name>
+    <description>微服务模块</description>
+
+    <modules>
+        <module>ego-service-tenant</module>
+        <module>ego-service-user</module>
+        <module>ego-service-product</module>
+        <module>ego-service-order</module>
+        <module>ego-service-payment</module>
+        <module>ego-service-marketing</module>
+        <module>ego-service-finance</module>
+        <module>ego-service-data</module>
+        <module>ego-service-message</module>
+        <module>ego-service-permission</module>
+        <module>ego-service-promoter</module>
+    </modules>
+
+</project>

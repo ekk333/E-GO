@@ -1,0 +1,108 @@
+<view class="address-edit">
+  <view class="form-section">
+    <view class="form-title">联系人信息</view>
+    <view class="form-item">
+      <text class="form-label">姓名</text>
+      <input class="form-input" placeholder="请输入收货人姓名" value="{{addressData.name}}" bindinput="onNameInput" />
+    </view>
+    <view class="form-item error-item" wx:if="{{validationErrors[0].field === 'name'}}">
+      <text class="error-tip">{{validationErrors[0].message}}</text>
+    </view>
+    <view class="form-item">
+      <text class="form-label">手机号</text>
+      <input class="form-input" type="number" maxlength="11" placeholder="请输入手机号" value="{{addressData.phone}}" bindinput="onPhoneInput" />
+    </view>
+    <view class="form-item error-item" wx:if="{{validationErrors[0].field === 'phone'}}">
+      <text class="error-tip">{{validationErrors[0].message}}</text>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-title">
+      <text>地址信息</text>
+      <view class="location-btn {{isLocating ? 'locating' : ''}}" bindtap="getLocation">
+        <text class="location-icon">{{isLocating ? '⏳' : '📍'}}</text>
+        <text class="location-text">{{isLocating ? '定位中...' : '自动定位'}}</text>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">省份</text>
+      <picker mode="selector" range="{{provinces}}" bindchange="onProvinceChange" value="{{provinces.indexOf(selectedProvince)}}">
+        <view class="picker-value {{!selectedProvince ? 'placeholder' : ''}}">
+          {{selectedProvince || '请选择省份'}}
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">城市</text>
+      <picker mode="selector" range="{{cities}}" bindchange="onCityChange" value="{{cities.indexOf(selectedCity)}}" disabled="{{!selectedProvince}}">
+        <view class="picker-value {{!selectedCity ? 'placeholder' : ''}}">
+          {{selectedCity || (selectedProvince ? '请选择城市' : '请先选择省份')}}
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">区县</text>
+      <picker mode="selector" range="{{districts}}" bindchange="onDistrictChange" value="{{districts.indexOf(selectedDistrict)}}" disabled="{{!selectedCity}}">
+        <view class="picker-value {{!selectedDistrict ? 'placeholder' : ''}}">
+          {{selectedDistrict || (selectedCity ? '请选择区县' : '请先选择城市')}}
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-item error-item" wx:if="{{validationErrors[0].field === 'region'}}">
+      <text class="error-tip">{{validationErrors[0].message}}</text>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">详细地址</text>
+      <input class="form-input" placeholder="街道、门牌号等" value="{{addressData.address}}" bindinput="onAddressInput" />
+    </view>
+    <view class="form-item error-item" wx:if="{{validationErrors[0].field === 'address'}}">
+      <text class="error-tip">{{validationErrors[0].message}}</text>
+    </view>
+
+    <view class="form-hint" wx:if="{{addressData.locationSource === 'auto'}}">
+      <text class="hint-icon">✓</text>
+      <text class="hint-text">已通过定位自动填充省市区信息</text>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-title">地址标签</view>
+    <view class="tag-list">
+      <view class="tag-item {{addressData.tag === '家' ? 'active' : ''}}" bindtap="selectTag" data-tag="家">🏠 家</view>
+      <view class="tag-item {{addressData.tag === '公司' ? 'active' : ''}}" bindtap="selectTag" data-tag="公司">🏢 公司</view>
+      <view class="tag-item {{addressData.tag === '自提点' ? 'active' : ''}}" bindtap="selectTag" data-tag="自提点">📦 自提点</view>
+    </view>
+  </view>
+
+  <view class="form-section" wx:if="{{addressData.type === 'pickup'}}">
+    <view class="form-title">自提点信息</view>
+    <view class="form-item">
+      <text class="form-label">营业时间</text>
+      <input class="form-input" placeholder="如：09:00-21:00" value="{{addressData.openTime}}" bindinput="onOpenTimeInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">核销方式</text>
+      <picker mode="selector" range="{{verifyMethods}}" bindchange="onVerifyMethodChange">
+        <view class="picker-value">{{addressData.verifyMethod || '请选择核销方式'}}</view>
+      </picker>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-item switch-item">
+      <text class="form-label">设为默认地址</text>
+      <switch checked="{{addressData.isDefault}}" bindchange="onDefaultChange" color="#4A90D9" />
+    </view>
+  </view>
+
+  <view class="form-actions">
+    <button class="btn-save" bindtap="saveAddress">保存地址</button>
+    <button class="btn-delete" wx:if="{{isEdit}}" bindtap="deleteAddress">删除地址</button>
+  </view>
+</view>

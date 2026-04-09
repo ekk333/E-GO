@@ -1,0 +1,484 @@
+<view class="product-detail">
+  <view
+    class="page-wrapper"
+    bindtouchstart="onTouchStart"
+    bindtouchmove="onTouchMove"
+    bindtouchend="onTouchEnd"
+    style="transform: translateX({{slideOffset}}px); transition: {{isSliding ? 'none' : 'transform 0.3s ease'}}; opacity: {{slideOpacity}};"
+  >
+    <view class="image-section">
+      <swiper
+        class="main-swiper"
+        indicator-dots="{{detailImages.length > 1}}"
+        indicator-color="rgba(255,255,255,0.5)"
+        indicator-active-color="#fff"
+        autoplay="{{true}}"
+        interval="4000"
+        circular="{{true}}"
+        bindchange="onSwiperChange"
+      >
+        <swiper-item wx:for="{{detailImages}}" wx:key="index">
+          <view class="image-placeholder" style="background-color: {{item}}">
+            <text class="placeholder-text">{{productName ? productName[0] : '?'}}</text>
+          </view>
+        </swiper-item>
+      </swiper>
+
+      <view class="thumbnail-scroll" wx:if="{{detailImages.length > 1}}">
+        <view class="thumbnail-list">
+          <view
+            class="thumbnail-item {{currentImageIndex === index ? 'active' : ''}}"
+            wx:for="{{detailImages}}"
+            wx:key="index"
+            bindtap="switchImage"
+            data-index="{{index}}"
+          >
+            <view class="thumbnail-placeholder" style="background-color: {{item}}"></view>
+          </view>
+        </view>
+      </view>
+
+      <view
+        class="floating-nav {{showNav ? 'show' : ''}}"
+        style="padding-top: {{statusBarHeight}}px;"
+      >
+        <view class="nav-right">
+          <view class="nav-btn {{isFavorite ? 'favorite' : ''}}" bindtap="toggleFavorite">
+            <text class="nav-icon">{{isFavorite ? '♥' : '♡'}}</text>
+          </view>
+          <view class="nav-btn" bindtap="goHome">
+            <text class="nav-icon">⌂</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="content-section">
+      <view class="info-block block-1">
+        <view class="product-header">
+          <view class="product-name-section">
+            <view class="product-name-row" bindtap="toggleNameExpand">
+              <text class="product-name {{nameExpanded ? 'expanded' : ''}}">{{productName}}</text>
+              <text class="expand-icon" wx:if="{{productName.length > 25}}">{{nameExpanded ? '∧' : '∨'}}</text>
+            </view>
+            <view class="action-buttons-row">
+              <view class="action-btn share-btn" bindtap="shareProduct">
+                <text class="action-icon">↗</text>
+                <text class="action-label">分享</text>
+              </view>
+            </view>
+          </view>
+        </view>
+        <view class="price-row">
+          <text class="current-price">¥{{payPrice}}</text>
+          <text class="original-price">¥{{originalPrice}}</text>
+          <view class="discount-tag">
+            <text>{{discount}}折</text>
+          </view>
+          <view class="service-tag" wx:if="{{serviceType}}">
+            <text class="service-text">{{serviceType === 'dinein' ? '堂食服务' : serviceType === 'pickup' ? '到店自提' : '门店配送'}}</text>
+          </view>
+        </view>
+        <view class="tags-row">
+          <text class="tag" wx:for="{{mainTags}}" wx:key="*this">{{item}}</text>
+          <text class="tag tag-mix" wx:if="{{supportMixGroup}}">支持混团</text>
+          <text class="tag tag-buy">支持立即购买</text>
+        </view>
+      </view>
+
+      <view class="info-block block-4">
+        <view class="spec-selector" bindtap="showSpecPopup">
+          <view class="selector-left">
+            <text class="selector-label">选择</text>
+            <text class="selector-value">{{selectedSpecsText || '规格'}}</text>
+          </view>
+          <text class="selector-arrow">›</text>
+        </view>
+      </view>
+
+      <view class="info-block block-2" bindtap="onGroupCardTap">
+        <view class="group-card">
+          <view class="group-left">
+            <view class="group-status-row">
+              <text class="group-badge">可参团</text>
+              <text class="group-info">{{groupPeople}}人团 · ¥{{groupPrice}}</text>
+            </view>
+            <view class="group-progress-row">
+              <view class="progress-bar">
+                <view class="progress-fill" style="width: {{groupProgress}}%"></view>
+              </view>
+              <text class="progress-text">已参{{joinedCount}}人/需{{groupPeople}}人</text>
+            </view>
+            <view class="group-time-row">
+              <text class="time-icon">⏰</text>
+              <text class="time-text">剩余 {{remainTime}}</text>
+              <text class="mix-hint" wx:if="{{supportMixGroup}}">| 不同规格可同团</text>
+            </view>
+          </view>
+          <view class="group-right">
+            <view class="group-btn" catchtap="onJoinGroupTap">
+              <text>立即参团</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="info-block block-3">
+        <view class="feature-list">
+          <view class="feature-item" wx:for="{{features}}" wx:key="index">
+            <text class="feature-icon">{{item.icon}}</text>
+            <text class="feature-text">{{item.text}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="info-block block-5">
+        <view class="store-card">
+          <view class="store-image-section" bindtap="goToStore">
+            <view class="store-image-wrapper">
+              <image class="store-image" src="{{merchantInfo.image}}" mode="aspectFill" wx:if="{{merchantInfo.image}}" />
+              <view class="store-image-placeholder" style="background-color: {{merchantInfo.color || '#E36C09'}}" wx:else>
+                <text class="store-initial">{{merchantInfo.name ? merchantInfo.name[0] : '商'}}</text>
+              </view>
+            </view>
+          </view>
+          <view class="store-info-section" bindtap="goToStore">
+            <view class="store-name-row">
+              <text class="store-name">{{merchantInfo.name}}</text>
+              <text class="store-status" wx:if="{{merchantInfo.isOpen}}">营业中</text>
+              <text class="store-status closed" wx:else>已休息</text>
+            </view>
+            <view class="store-time-row">
+              <text class="store-time-icon">🕐</text>
+              <text class="store-time">{{merchantInfo.openTime}}-{{merchantInfo.closeTime}}</text>
+            </view>
+            <view class="store-address-row">
+              <text class="store-address-icon">📍</text>
+              <text class="store-address">{{merchantInfo.address}}</text>
+            </view>
+          </view>
+          <view class="store-action-section">
+            <view class="store-contact-btn" bindtap="callMerchant">
+              <text class="contact-icon">📞</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="info-block block-6">
+        <view class="collapse-header" bindtap="toggleCollapse">
+          <text class="collapse-title">补充信息</text>
+          <text class="collapse-icon">{{collapsed ? '＋' : '－'}}</text>
+        </view>
+        <view class="collapse-content" wx:if="{{!collapsed}}">
+          <view class="collapse-tabs">
+            <view
+              class="collapse-tab {{infoTab === 'detail' ? 'active' : ''}}"
+              bindtap="switchInfoTab"
+              data-tab="detail"
+            >
+              <text>商品详情</text>
+            </view>
+            <view
+              class="collapse-tab {{infoTab === 'service' ? 'active' : ''}}"
+              bindtap="switchInfoTab"
+              data-tab="service"
+            >
+              <text>售后说明</text>
+            </view>
+            <view
+              class="collapse-tab {{infoTab === 'logistics' ? 'active' : ''}}"
+              bindtap="switchInfoTab"
+              data-tab="logistics"
+            >
+              <text>物流信息</text>
+            </view>
+            <view
+              class="collapse-tab {{infoTab === 'payment' ? 'active' : ''}}"
+              bindtap="switchInfoTab"
+              data-tab="payment"
+            >
+              <text>支付说明</text>
+            </view>
+          </view>
+          <view class="collapse-body">
+            <view wx:if="{{infoTab === 'detail'}}">
+              <view class="detail-placeholder" style="background-color: {{detailImages[0] || '#E36C09'}}">
+                <text class="detail-placeholder-text">{{productName}}</text>
+              </view>
+            </view>
+            <view wx:if="{{infoTab === 'service'}}">
+              <view class="service-list">
+                <view class="service-item">
+                  <text class="service-icon">✓</text>
+                  <text>7天无理由退换货</text>
+                </view>
+                <view class="service-item">
+                  <text class="service-icon">✓</text>
+                  <text>48小时极速发货</text>
+                </view>
+                <view class="service-item">
+                  <text class="service-icon">✓</text>
+                  <text>正品保障</text>
+                </view>
+              </view>
+            </view>
+            <view wx:if="{{infoTab === 'logistics'}}">
+              <view class="logistics-item">
+                <text class="logistics-icon">📦</text>
+                <view class="logistics-info">
+                  <text class="logistics-company">顺丰速运</text>
+                  <text class="logistics-time">预计2-3天送达</text>
+                </view>
+              </view>
+            </view>
+            <view wx:if="{{infoTab === 'payment'}}">
+              <view class="payment-list">
+                <view class="payment-item">
+                  <text class="payment-icon">💳</text>
+                  <text>支持微信支付</text>
+                </view>
+                <view class="payment-item">
+                  <text class="payment-icon">💵</text>
+                  <text>支持货到付款</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-placeholder"></view>
+
+    <view class="bottom-bar">
+      <view class="aux-actions">
+        <view class="aux-btn" bindtap="toggleFavorite">
+          <text class="aux-icon">{{isFavorite ? '♥' : '♡'}}</text>
+          <text class="aux-label">{{isFavorite ? '已收藏' : '收藏'}}</text>
+        </view>
+        <view class="aux-btn" bindtap="openServiceChat">
+          <text class="aux-icon">💬</text>
+          <text class="aux-label">客服</text>
+        </view>
+      </view>
+      <view class="main-actions">
+        <view class="main-btn btn-create-group" bindtap="onCreateGroup">
+          <text>我要开团</text>
+        </view>
+        <view class="main-btn btn-buy" bindtap="onBuyNow">
+          <text>立即购买</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="spec-popup" wx:if="{{showSpec}}">
+    <view class="popup-mask" bindtap="closeSpecPopup"></view>
+    <view class="popup-content">
+      <view class="popup-header">
+        <view class="popup-image-placeholder" style="background-color: {{detailImages[0] || '#E36C09'}}">
+          <text class="popup-placeholder-text">{{productName ? productName[0] : '?'}}</text>
+        </view>
+        <view class="popup-info">
+          <view class="popup-price-row">
+            <text class="popup-price">¥{{popupPrice}}</text>
+            <text class="popup-group" wx:if="{{buyType === 'group'}}">参团价</text>
+            <text class="popup-retail" wx:if="{{buyType === 'retail'}}">零售价</text>
+          </view>
+          <text class="popup-stock">库存{{stock}}件</text>
+          <text class="popup-selected">已选：{{selectedSpecsText || '请选择规格'}}</text>
+        </view>
+        <view class="popup-close" bindtap="closeSpecPopup">×</view>
+      </view>
+
+      <view class="popup-group-info" wx:if="{{buyType === 'group'}}">
+        <view class="popup-group-row">
+          <text class="popup-group-text">{{groupPeople}}人团 · 参团价¥{{groupPrice}}</text>
+          <view class="popup-progress">
+            <view class="popup-progress-bar">
+              <view class="popup-progress-fill" style="width: {{groupProgress}}%"></view>
+            </view>
+            <text class="popup-progress-text">已参{{joinedCount}}人/需{{groupPeople}}人，剩余{{remainTime}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="popup-body">
+        <view class="buy-type-tabs">
+          <view
+            class="buy-type-tab {{buyType === 'retail' ? 'active' : ''}}"
+            bindtap="switchBuyType"
+            data-type="retail"
+          >
+            <text>立即购买</text>
+          </view>
+          <view
+            class="buy-type-tab {{buyType === 'group' ? 'active' : ''}}"
+            bindtap="switchBuyType"
+            data-type="group"
+          >
+            <text>参与拼团</text>
+          </view>
+        </view>
+
+        <view class="spec-group" wx:for="{{specs}}" wx:for-index="groupIdx" wx:key="name">
+          <text class="spec-group-name">{{item.name}}</text>
+          <view class="spec-options">
+            <view
+              class="spec-option {{specItem.selected ? 'active' : ''}} {{specItem.disabled ? 'disabled' : ''}}"
+              wx:for="{{item.options}}"
+              wx:for-item="specItem"
+              wx:key="value"
+              bindtap="selectSpec"
+              data-group="{{groupIdx}}"
+              data-value="{{specItem.value}}"
+            >
+              {{specItem.value}}
+            </view>
+          </view>
+        </view>
+
+        <view class="quantity-row">
+          <text class="quantity-label">数量</text>
+          <view class="quantity-control">
+            <view class="qty-btn {{quantity <= 1 ? 'disabled' : ''}}" bindtap="decreaseQty">－</view>
+            <input type="number" class="qty-input" value="{{quantity}}" bindinput="inputQty" />
+            <view class="qty-btn {{quantity >= stock ? 'disabled' : ''}}" bindtap="increaseQty">＋</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="popup-footer">
+        <view class="popup-confirm-btn" bindtap="confirmOrder">
+          <text>确定{{buyType === 'group' ? '参团' : '购买'}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="service-popup" wx:if="{{showServiceChat}}">
+    <view class="service-mask" bindtap="closeServiceChat"></view>
+    <view class="service-content">
+      <view class="service-header">
+        <view class="service-merchant-info">
+          <view class="service-merchant-avatar" style="background-color: {{merchantInfo.color || '#E36C09'}}">
+            <text>{{merchantInfo.name ? merchantInfo.name[0] : '商'}}</text>
+          </view>
+          <view class="service-merchant-detail">
+            <text class="service-merchant-name">{{merchantInfo.name}}</text>
+            <text class="service-status">在线</text>
+          </view>
+        </view>
+        <view class="service-close" bindtap="closeServiceChat">×</view>
+      </view>
+      <scroll-view class="service-messages" scroll-y bindscrolltoupper="loadMoreMessages">
+        <view class="message-list">
+          <view class="message-item" wx:for="{{chatMessages}}" wx:key="id">
+            <view class="message-time" wx:if="{{item.showTime}}">{{item.time}}</view>
+            <view class="message-row {{item.type === 'user' ? 'user' : 'merchant'}}">
+              <view class="message-avatar" wx:if="{{item.type === 'merchant'}}">
+                <text>{{merchantInfo.name ? merchantInfo.name[0] : '商'}}</text>
+              </view>
+              <view class="message-bubble {{item.type === 'user' ? 'user-bubble' : 'merchant-bubble'}}">
+                <text>{{item.content}}</text>
+              </view>
+              <view class="message-avatar self" wx:if="{{item.type === 'user'}}">
+                <text>我</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="service-input-area">
+        <input class="service-input" type="text" value="{{chatInput}}" placeholder="输入您想咨询的问题..." bindinput="onChatInput" bindconfirm="sendChatMessage" />
+        <view class="service-send-btn" bindtap="sendChatMessage">
+          <text>发送</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="success-toast" wx:if="{{showToast}}">
+    <text class="toast-icon">✓</text>
+    <text class="toast-text">{{toastText}}</text>
+  </view>
+
+  <view class="group-confirm-popup" wx:if="{{showGroupConfirm}}">
+    <view class="popup-mask" bindtap="closeGroupConfirm"></view>
+    <view class="group-confirm-content">
+      <view class="group-confirm-header">
+        <text class="group-confirm-title">参团确认</text>
+        <view class="group-confirm-close" bindtap="closeGroupConfirm">×</view>
+      </view>
+      <view class="group-confirm-body">
+        <view class="group-product-info">
+          <view class="group-product-image" style="background-color: {{detailImages[0] || '#E36C09'}}">
+            <text class="product-initial">{{productName ? productName[0] : '?'}}</text>
+          </view>
+          <view class="group-product-detail">
+            <text class="group-product-name">{{currentGroupInfo.productName}}</text>
+            <view class="group-product-price">
+              <text class="group-price-label">拼团价</text>
+              <text class="group-price-value">¥{{currentGroupInfo.groupPrice}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="group-rule-info">
+          <view class="rule-row">
+            <text class="rule-label">拼团人数</text>
+            <text class="rule-value">{{currentGroupInfo.groupPeople}}人团</text>
+          </view>
+          <view class="rule-row">
+            <text class="rule-label">当前已参</text>
+            <text class="rule-value">{{currentGroupInfo.joinedCount}}人</text>
+          </view>
+          <view class="rule-row">
+            <text class="rule-label">剩余时间</text>
+            <text class="rule-value time">{{currentGroupInfo.remainTime}}</text>
+          </view>
+        </view>
+        <view class="group-tips">
+          <text class="tips-icon">💡</text>
+          <text class="tips-text">参团成功后，可邀请好友一起拼团</text>
+        </view>
+      </view>
+      <view class="group-confirm-footer">
+        <view class="group-total-price">
+          <text class="total-label">实付金额</text>
+          <text class="total-value">¥{{currentGroupInfo.groupPrice}}</text>
+        </view>
+        <view class="group-confirm-btn" bindtap="confirmJoinGroup">
+          <text>确认参团</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <share-panel
+    showSharePanel="{{showSharePanel}}"
+    productInfo="{{productInfo}}"
+    isLeader="{{isLeader}}"
+    commission="{{commission}}"
+    couponAvailable="{{couponAvailable}}"
+    shareType="{{shareType}}"
+    shareCode="{{shareCode}}"
+    posterUrl="{{posterUrl}}"
+    selectedTemplate="{{selectedTemplate}}"
+    showMorePlatforms="{{showMorePlatforms}}"
+    useCoupon="{{useCoupon}}"
+    bind:switchShareType="switchShareType"
+    bind:closeSharePanel="closeSharePanel"
+    bind:shareToFriend="shareToFriend"
+    bind:shareToGroup="shareToGroup"
+    bind:shareToMoments="shareToMoments"
+    bind:addToFavorites="addToFavorites"
+    bind:copyLink="copyLink"
+    bind:selectTemplate="selectTemplate"
+    bind:savePoster="savePoster"
+    bind:copyShareCode="copyShareCode"
+    bind:onCouponSelect="onCouponSelect"
+    bind:confirmShare="confirmShare"
+    bind:toggleMoreShare="toggleMoreShare"
+  />
+</view>

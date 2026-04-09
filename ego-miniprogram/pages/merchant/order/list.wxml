@@ -1,0 +1,170 @@
+<view class="container">
+  <view class="header">
+    <view class="header-top">
+      <view class="search-bar {{showSearch ? 'active' : ''}}">
+        <icon type="search" size="14" color="#999"></icon>
+        <input
+          placeholder="搜索订单号/客户/商品"
+          value="{{searchKeyword}}"
+          bindinput="onSearchInput"
+          bindconfirm="onSearchConfirm"
+          wx:if="{{showSearch}}"
+        />
+        <text wx:else bindtap="toggleSearch">搜索订单</text>
+        <icon type="clear" size="14" color="#999" bindtap="clearSearch" wx:if="{{showSearch && searchKeyword}}" />
+      </view>
+      <view class="header-actions">
+        <text class="action-icon" bindtap="toggleSearch">🔍</text>
+        <text class="action-icon" bindtap="goToLogs">📋</text>
+        <text class="action-icon" bindtap="goToExport">📤</text>
+      </view>
+    </view>
+
+    <view class="status-tabs">
+      <view
+        class="status-tab {{activeStatus === item.id ? 'active' : ''}}"
+        wx:for="{{statusTabs}}"
+        wx:key="id"
+        bindtap="switchStatus"
+        data-id="{{item.id}}"
+      >
+        {{item.name}}
+      </view>
+    </view>
+  </view>
+
+  <view class="batch-bar {{showBatchActions ? 'show' : ''}}" wx:if="{{showBatchActions}}">
+    <view class="select-info">
+      <text>已选择 {{selectedOrders.length}} 个订单</text>
+    </view>
+    <view class="batch-actions">
+      <view class="batch-btn" bindtap="batchVerify">批量核销</view>
+      <view class="batch-btn cancel" bindtap="toggleSelectAll">{{selectAll ? '取消全选' : '全选'}}</view>
+    </view>
+  </view>
+
+  <scroll-view class="order-list" scroll-y>
+    <view class="order-item {{item.status}}" wx:for="{{filteredOrders}}" wx:key="id">
+      <view class="order-header" bindtap="selectOrder" data-id="{{item.id}}">
+        <view class="order-checkbox">
+          <icon type="{{selectedOrders.includes(item.id) ? 'success' : 'circle'}}" size="18" color="{{selectedOrders.includes(item.id) ? '#ff6700' : '#ccc'}}" />
+        </view>
+        <view class="order-info">
+          <text class="order-no">{{item.orderNo}}</text>
+          <text class="order-time">{{item.createTime}}</text>
+        </view>
+        <view class="order-status {{item.status}}">
+          <text>{{item.statusText}}</text>
+          <text class="more-btn" catchtap="showQuickActions" data-id="{{item.id}}">···</text>
+        </view>
+      </view>
+
+      <view class="order-body" bindtap="goToOrderDetail" data-id="{{item.id}}">
+        <view class="customer-info">
+          <text class="customer-name">{{item.customerName}}</text>
+          <text class="customer-phone">{{item.customerPhone}}</text>
+        </view>
+        <view class="product-preview">
+          <view class="product-item" wx:for="{{item.products}}" wx:key="productId" wx:for-item="product">
+            <text class="product-name">{{product.name}}</text>
+            <text class="product-qty">x{{product.quantity}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="order-footer">
+        <view class="order-amount">
+          <text class="amount-label">合计：</text>
+          <text class="amount-value">¥{{item.amount}}</text>
+        </view>
+        <view class="order-actions">
+          <text class="pickup-code" wx:if="{{item.pickupCode}}">自提码：{{item.pickupCode}}</text>
+          <view class="action-btn primary" catchtap="showVerifyModalfn" data-id="{{item.id}}" wx:if="{{item.status === 'pending_pickup'}}">核销</view>
+          <view class="action-btn" catchtap="goToOrderDetail" data-id="{{item.id}}" wx:if="{{item.status === 'completed'}}">查看详情</view>
+        </view>
+      </view>
+
+      <view class="order-tags" wx:if="{{item.isGroupOrder || item.remark}}">
+        <text class="tag group" wx:if="{{item.isGroupOrder}}">团长：{{item.groupLeaderName}}</text>
+        <text class="tag remark" wx:if="{{item.remark}}">备注</text>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{filteredOrders.length === 0}}">
+      <text class="empty-icon">📦</text>
+      <text class="empty-text">暂无订单</text>
+    </view>
+  </scroll-view>
+</view>
+
+<view class="quick-links">
+  <view class="quick-link" bindtap="goToVerify">
+    <text class="link-icon">📱</text>
+    <text class="link-text">扫码核销</text>
+  </view>
+</view>
+
+<view class="verify-modal {{showVerifyModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeVerifyModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">核销订单</text>
+      <text class="modal-close" bindtap="closeVerifyModal">×</text>
+    </view>
+    <view class="modal-body" wx:if="{{verifyOrder}}">
+      <view class="verify-info">
+        <text class="info-label">订单号</text>
+        <text class="info-value">{{verifyOrder.orderNo}}</text>
+      </view>
+      <view class="verify-info">
+        <text class="info-label">客户姓名</text>
+        <text class="info-value">{{verifyOrder.customerName}}</text>
+      </view>
+      <view class="verify-info">
+        <text class="info-label">订单金额</text>
+        <text class="info-value highlight">¥{{verifyOrder.amount}}</text>
+      </view>
+      <view class="verify-info">
+        <text class="info-label">自提码</text>
+        <text class="info-value">{{verifyOrder.pickupCode}}</text>
+      </view>
+      <view class="verify-input">
+        <text class="input-label">输入核销码确认</text>
+        <input
+          class="input-field"
+          type="number"
+          maxlength="6"
+          placeholder="请输入6位核销码"
+          value="{{verifyCode}}"
+          bindinput="onVerifyCodeInput"
+        />
+      </view>
+    </view>
+    <view class="modal-footer">
+      <view class="submit-btn" bindtap="confirmVerify">确认核销</view>
+    </view>
+  </view>
+</view>
+
+<view class="remark-modal {{showRemarkModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeRemarkModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">添加备注</text>
+      <text class="modal-close" bindtap="closeRemarkModal">×</text>
+    </view>
+    <view class="modal-body">
+      <textarea
+        class="remark-input"
+        placeholder="请输入备注信息..."
+        value="{{remarkText}}"
+        bindinput="onRemarkInput"
+        maxlength="200"
+      />
+      <text class="word-count">{{remarkText.length}}/200</text>
+    </view>
+    <view class="modal-footer">
+      <view class="submit-btn" bindtap="saveRemark">保存备注</view>
+    </view>
+  </view>
+</view>

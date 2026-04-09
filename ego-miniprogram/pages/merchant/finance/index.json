@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "资金概况",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black",
+  "backgroundTextStyle": "dark",
+  "enablePullDownRefresh": true
+}

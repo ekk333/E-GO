@@ -1,0 +1,136 @@
+<view class="container">
+  <view class="header-bar">
+    <text class="header-title">客服绩效统计</text>
+    <view class="header-actions">
+      <view class="action-btn" bindtap="goToConversation">会话</view>
+      <view class="action-btn" bindtap="goToAccount">账号</view>
+    </view>
+  </view>
+
+  <view class="date-filter">
+    <view
+      class="filter-btn {{dateRange === 'today' ? 'active' : ''}}"
+      bindtap="switchDateRange"
+      data-range="today"
+    >今日</view>
+    <view
+      class="filter-btn {{dateRange === 'week' ? 'active' : ''}}"
+      bindtap="switchDateRange"
+      data-range="week"
+    >近7天</view>
+    <view
+      class="filter-btn {{dateRange === 'month' ? 'active' : ''}}"
+      bindtap="switchDateRange"
+      data-range="month"
+    >近30天</view>
+  </view>
+
+  <view class="overview-card">
+    <view class="overview-title">绩效概览</view>
+    <view class="overview-grid">
+      <view class="grid-item">
+        <view class="item-value">{{statistics.todayConversations}}</view>
+        <view class="item-label">今日会话</view>
+      </view>
+      <view class="grid-item">
+        <view class="item-value">{{statistics.todayMessages}}</view>
+        <view class="item-label">今日消息</view>
+      </view>
+      <view class="grid-item">
+        <view class="item-value">{{statistics.avgResponseTime}}s</view>
+        <view class="item-label">平均响应</view>
+      </view>
+      <view class="grid-item">
+        <view class="item-value">{{statistics.satisfaction}}%</view>
+        <view class="item-label">满意度</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="trend-card">
+    <view class="card-title">会话趋势（近7天）</view>
+    <view class="trend-chart">
+      <view class="chart-y-axis">
+        <text>50</text>
+        <text>25</text>
+        <text>0</text>
+      </view>
+      <view class="chart-bars">
+        <view
+          class="bar-item"
+          wx:for="{{chartData.conversationTrend}}"
+          wx:key="index"
+        >
+          <view class="bar" style="height: {{item.value * 2}}rpx"></view>
+          <text class="bar-label">{{item.date}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="hour-card">
+    <view class="card-title">时段分布（今日）</view>
+    <view class="hour-chart">
+      <view
+        class="hour-bar"
+        wx:for="{{chartData.hourDistribution}}"
+        wx:key="index"
+      >
+        <view class="hour-value">{{item.value}}</view>
+        <view class="hour-bar-fill" style="height: {{item.value * 8}}rpx"></view>
+        <text class="hour-label">{{item.hour}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="agent-card">
+    <view class="card-title">客服绩效排行</view>
+    <view class="agent-list">
+      <view class="agent-header">
+        <text class="col-name">客服</text>
+        <text class="col-value">会话</text>
+        <text class="col-value">消息</text>
+        <text class="col-value">响应</text>
+        <text class="col-value">满意度</text>
+      </view>
+      <view
+        class="agent-row"
+        wx:for="{{agentStats}}"
+        wx:key="index"
+      >
+        <view class="col-name">
+          <view class="agent-avatar {{item.status === '离线' ? 'offline' : ''}}">
+            <text>{{item.name.substr(0, 1)}}</text>
+          </view>
+          <view class="agent-info">
+            <text class="agent-name">{{item.name}}</text>
+            <text class="agent-type">{{item.type}}</text>
+          </view>
+        </view>
+        <text class="col-value">{{item.conversations}}</text>
+        <text class="col-value">{{item.messages}}</text>
+        <text class="col-value">{{item.responseTime}}s</text>
+        <text class="col-value highlight">{{item.satisfaction}}%</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="summary-card">
+    <view class="summary-item">
+      <text class="summary-label">累计会话</text>
+      <text class="summary-value">{{statistics.totalConversations}}</text>
+    </view>
+    <view class="summary-item">
+      <text class="summary-label">累计消息</text>
+      <text class="summary-value">{{statistics.totalMessages}}</text>
+    </view>
+    <view class="summary-item">
+      <text class="summary-label">平均响应</text>
+      <text class="summary-value">{{statistics.avgResponseTime}}s</text>
+    </view>
+    <view class="summary-item">
+      <text class="summary-label">满意度</text>
+      <text class="summary-value">{{statistics.satisfaction}}%</text>
+    </view>
+  </view>
+</view>

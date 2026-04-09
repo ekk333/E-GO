@@ -1,0 +1,127 @@
+<view class="container">
+  <view class="stats-bar">
+    <view class="stat-item">
+      <text class="stat-value">{{statData.total}}</text>
+      <text class="stat-label">全部评价</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{statData.goodRate}}</text>
+      <text class="stat-label">好评率</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{statData.withImages}}</text>
+      <text class="stat-label">带图评价</text>
+    </view>
+    <view class="stat-item highlight" wx:if="{{statData.newCount > 0}}">
+      <text class="stat-value">{{statData.newCount}}</text>
+      <text class="stat-label">新增</text>
+    </view>
+  </view>
+
+  <view class="filter-tabs">
+    <view
+      class="filter-tab {{activeFilter === item.id ? 'active' : ''}}"
+      wx:for="{{filterTabs}}"
+      wx:key="id"
+      bindtap="switchFilter"
+      data-id="{{item.id}}"
+    >
+      {{item.name}}
+    </view>
+  </view>
+
+  <view class="reviews-list">
+    <view class="review-item" wx:for="{{reviewList}}" wx:key="id">
+      <view class="review-header">
+        <view class="user-info">
+          <view class="user-avatar">
+            <text>{{item.userName0}}</text>
+          </view>
+          <view class="user-detail">
+            <text class="user-name">{{item.userName}}</text>
+            <view class="review-meta">
+              <view class="rating-stars">
+                <text class="star {{star.active ? 'active' : ''}}" wx:for="{{item.stars}}" wx:key="index">★</text>
+              </view>
+              <text class="review-time">{{item.createTime}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="more-btn" bindtap="showMoreActions" data-id="{{item.id}}">···</view>
+      </view>
+
+      <view class="review-content {{item.isHidden ? 'hidden' : ''}}">
+        <text>{{item.content}}</text>
+        <view class="hidden-badge" wx:if="{{item.isHidden}}">已隐藏</view>
+      </view>
+
+      <view class="review-images" wx:if="{{item.images && item.images.length > 0}}">
+        <view
+          class="review-image"
+          wx:for="{{item.images}}"
+          wx:key="index"
+          bindtap="previewImage"
+          data-urls="{{item.images}}"
+          data-src="{{item}}"
+        >
+          <image src="{{item}}" mode="aspectFill" />
+        </view>
+      </view>
+
+      <view class="product-info" bindtap="goToProduct" data-productid="{{item.productId}}" wx:if="{{!productId}}">
+        <text class="product-name">{{item.productName}}</text>
+        <text class="product-arrow">›</text>
+      </view>
+
+      <view class="review-actions">
+        <view class="action-btn {{item.reply ? 'replied' : ''}}" bindtap="showReplyModal" data-id="{{item.id}}">
+          {{item.reply ? '已回复' : '回复评价'}}
+        </view>
+        <view class="action-btn" bindtap="toggleHideReview" data-id="{{item.id}}">
+          {{item.isHidden ? '显示' : '隐藏'}}
+        </view>
+      </view>
+
+      <view class="seller-reply" wx:if="{{item.reply}}">
+        <view class="reply-header">
+          <text class="reply-icon">商家</text>
+          <text class="reply-time">{{item.replyTime}}</text>
+        </view>
+        <text class="reply-content">{{item.reply}}</text>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{filteredReviews.length === 0}}">
+      <text class="empty-icon">📝</text>
+      <text class="empty-text">暂无评价</text>
+    </view>
+  </view>
+</view>
+
+<view class="reply-modal {{showReplyModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeReplyModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">回复评价</text>
+      <text class="modal-close" bindtap="closeReplyModal">×</text>
+    </view>
+    <view class="modal-body">
+      <view class="original-review" wx:if="{{currentReview}}">
+        <text class="original-content">{{currentReview.content}}</text>
+      </view>
+      <view class="reply-input-wrap">
+        <textarea
+          class="reply-input"
+          placeholder="请输入回复内容..."
+          value="{{replyText}}"
+          bindinput="onReplyInput"
+          maxlength="200"
+        />
+        <text class="word-count">{{replyText.length}}/200</text>
+      </view>
+    </view>
+    <view class="modal-footer">
+      <view class="submit-btn" bindtap="submitReply">提交回复</view>
+    </view>
+  </view>
+</view>

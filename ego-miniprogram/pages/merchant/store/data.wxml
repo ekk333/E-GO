@@ -1,0 +1,153 @@
+<view class="store-data-page">
+  <view class="date-selector">
+    <view
+      class="date-option {{dateRange === item.value ? 'active' : ''}}"
+      wx:for="{{dateRangeOptions}}"
+      wx:key="value"
+      bindtap="changeDateRange"
+      data-value="{{item.value}}"
+    >
+      <text>{{item.label}}</text>
+    </view>
+  </view>
+
+  <view class="summary-section">
+    <view class="summary-header">
+      <text class="summary-title">数据概览</text>
+      <text class="summary-more" bindtap="goToFullData">完整报表 ›</text>
+    </view>
+    <view class="summary-grid">
+      <view class="summary-card">
+        <view class="card-header">
+          <text class="card-value">{{summary.todayOrders}}</text>
+          <view class="change-tag {{summary.ordersChangeType}}">
+            <text wx:if="{{summary.ordersShowChange}}">{{summary.ordersChangeArrow}}{{summary.ordersChangePercent}}%</text>
+          </view>
+        </view>
+        <text class="card-label">今日订单量</text>
+      </view>
+      <view class="summary-card">
+        <view class="card-header">
+          <text class="card-value">¥{{summary.todaySales}}</text>
+          <view class="change-tag {{summary.salesChangeType}}">
+            <text wx:if="{{summary.salesShowChange}}">{{summary.salesChangeArrow}}{{summary.salesChangePercent}}%</text>
+          </view>
+        </view>
+        <text class="card-label">今日成交额</text>
+      </view>
+      <view class="summary-card">
+        <view class="card-header">
+          <text class="card-value">{{summary.todayVisitors}}</text>
+        </view>
+        <text class="card-label">今日访客数</text>
+      </view>
+      <view class="summary-card">
+        <view class="card-header">
+          <text class="card-value">{{summary.todayVerifications}}</text>
+        </view>
+        <text class="card-label">今日核销数</text>
+      </view>
+    </view>
+    <view class="promotion-summary" wx:if="{{summary.todayPromotionOrders > 0}}">
+      <view class="promotion-info">
+        <text class="promotion-label">团长推广订单</text>
+        <text class="promotion-value">{{summary.todayPromotionOrders}} 单</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="chart-section">
+    <view class="section-title">趋势图</view>
+    <view class="chart-placeholder">
+      <view class="chart-bars">
+        <view class="chart-bar-group" wx:for="{{chartData.labels}}" wx:key="index">
+          <view class="chart-bar sales" style="height: {{chartData.salesHeights[index]}}rpx;"></view>
+          <view class="chart-bar orders" style="height: {{chartData.orderHeights[index]}}rpx;"></view>
+        </view>
+      </view>
+      <view class="chart-labels">
+        <text wx:for="{{chartData.labels}}" wx:key="index">{{item}}</text>
+      </view>
+      <view class="chart-legend">
+        <view class="legend-item">
+          <view class="legend-color sales"></view>
+          <text>销售额</text>
+        </view>
+        <view class="legend-item">
+          <view class="legend-color orders"></view>
+          <text>订单量</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="store-stats-section">
+    <view class="section-title">门店数据</view>
+    <view class="stats-list">
+      <view class="stat-item">
+        <view class="stat-icon">🚪</view>
+        <view class="stat-info">
+          <text class="stat-value">{{storeStats.entryCount}}</text>
+          <text class="stat-label">门店入口点击</text>
+        </view>
+      </view>
+      <view class="stat-item">
+        <view class="stat-icon">🗺️</view>
+        <view class="stat-info">
+          <text class="stat-value">{{storeStats.navigationCount}}</text>
+          <text class="stat-label">导航到店次数</text>
+        </view>
+      </view>
+      <view class="stat-item">
+        <view class="stat-icon">⭐</view>
+        <view class="stat-info">
+          <text class="stat-value">{{storeStats.favoriteCount}}</text>
+          <text class="stat-label">收藏人数</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="top-products-section">
+    <view class="section-header">
+      <text class="section-title">热销商品</text>
+      <text class="section-more" bindtap="goToProductList">查看全部 ›</text>
+    </view>
+    <view class="product-list">
+      <view class="product-item" wx:for="{{topProducts}}" wx:key="id">
+        <view class="product-rank {{index < 3 ? 'top' : ''}}">
+          <text>{{index + 1}}</text>
+        </view>
+        <view class="product-info">
+          <text class="product-name">{{item.name}}</text>
+          <text class="product-stock">库存: {{item.stock}}</text>
+        </view>
+        <view class="product-sales">
+          <text class="sales-value">{{item.sales}}</text>
+          <text class="sales-label">销量</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="trend-section">
+    <view class="section-title">每日明细</view>
+    <view class="trend-list">
+      <view class="trend-item" wx:for="{{trendList}}" wx:key="date">
+        <view class="trend-date">{{item.date}}</view>
+        <view class="trend-data">
+          <view class="data-item">
+            <text class="data-label">订单</text>
+            <text class="data-value">{{item.orders}}</text>
+            <text class="data-change {{item.ordersChangeType}}">{{item.ordersChangeText}}</text>
+          </view>
+          <view class="data-item">
+            <text class="data-label">销售额</text>
+            <text class="data-value">¥{{item.sales}}</text>
+            <text class="data-change {{item.salesChangeType}}">{{item.salesChangeText}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

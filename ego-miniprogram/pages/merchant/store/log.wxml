@@ -1,0 +1,135 @@
+<view class="container">
+  <view class="filter-bar">
+    <view class="filter-tabs">
+      <view
+        class="filter-tab {{activeFilter === item.id ? 'active' : ''}}"
+        wx:for="{{filterTabs}}"
+        wx:key="id"
+        bindtap="switchFilter"
+        data-id="{{item.id}}"
+      >
+        {{item.name}}
+      </view>
+    </view>
+  </view>
+
+  <view class="secondary-filter">
+    <view class="filter-section">
+      <text class="filter-label">操作人</text>
+      <view class="filter-scroll">
+        <view
+          class="filter-chip {{operatorFilter === item ? 'active' : ''}}"
+          wx:for="{{operatorList}}"
+          wx:key="index"
+          bindtap="switchOperator"
+          data-name="{{item}}"
+        >
+          {{item}}
+        </view>
+      </view>
+    </view>
+    <view class="filter-section">
+      <text class="filter-label">时间</text>
+      <view class="filter-scroll">
+        <view
+          class="filter-chip {{dateRange === 'all' ? 'active' : ''}}"
+          bindtap="switchDateRange"
+          data-id="all"
+        >全部</view>
+        <view
+          class="filter-chip {{dateRange === 'today' ? 'active' : ''}}"
+          bindtap="switchDateRange"
+          data-id="today"
+        >今日</view>
+        <view
+          class="filter-chip {{dateRange === 'week' ? 'active' : ''}}"
+          bindtap="switchDateRange"
+          data-id="week"
+        >近7天</view>
+        <view
+          class="filter-chip {{dateRange === 'month' ? 'active' : ''}}"
+          bindtap="switchDateRange"
+          data-id="month"
+        >近30天</view>
+      </view>
+    </view>
+  </view>
+
+  <scroll-view class="list-scroll" scroll-y>
+    <view class="log-list">
+      <view
+        class="log-card"
+        wx:for="{{filteredList}}"
+        wx:key="id"
+        bindtap="showLogDetail"
+        data-id="{{item.id}}"
+      >
+        <view class="log-header">
+          <view class="log-type {{item.type}}">
+            <text>{{item.typeText}}</text>
+          </view>
+          <text class="log-time">{{item.time}}</text>
+        </view>
+        <view class="log-body">
+          <text class="log-action">{{item.action}}</text>
+          <text class="log-operator">{{item.operator}}</text>
+        </view>
+        <view class="log-target" wx:if="{{item.target}}">
+          <text>{{item.target}}</text>
+        </view>
+      </view>
+
+      <view class="empty-state" wx:if="{{filteredList.length === 0}}">
+        <text class="empty-icon">📝</text>
+        <text class="empty-text">暂无操作记录</text>
+      </view>
+    </view>
+  </scroll-view>
+</view>
+
+<view class="detail-modal {{showDetailModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeDetailModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">操作详情</text>
+      <text class="modal-close" bindtap="closeDetailModal">×</text>
+    </view>
+    <view class="modal-body" wx:if="{{currentLog}}">
+      <view class="detail-section">
+        <view class="detail-row">
+          <text class="detail-label">操作类型</text>
+          <view class="log-type {{currentLog.type}}">
+            <text>{{currentLog.typeText}}</text>
+          </view>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">操作人</text>
+          <text class="detail-value">{{currentLog.operator}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">操作动作</text>
+          <text class="detail-value">{{currentLog.action}}</text>
+        </view>
+        <view class="detail-row" wx:if="{{currentLog.target}}">
+          <text class="detail-label">操作对象</text>
+          <text class="detail-value">{{currentLog.target}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">操作时间</text>
+          <text class="detail-value">{{currentLog.time}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">IP地址</text>
+          <text class="detail-value">{{currentLog.ip}}</text>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <view class="detail-title">操作详情</view>
+        <view class="detail-content">
+          <text>{{currentLog.detail}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

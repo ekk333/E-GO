@@ -1,0 +1,276 @@
+.container {
+  min-height: 100vh;
+  background: #f5f5f5;
+  padding-bottom: 120rpx;
+}
+
+.mode-tabs {
+  display: flex;
+  background: #fff;
+  padding: 20rpx;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.mode-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  padding: 30rpx;
+  background: #f5f5f5;
+  border-radius: 16rpx;
+}
+
+.mode-tab.active {
+  background: linear-gradient(135deg, #ff6700, #ff8530);
+  color: #fff;
+}
+
+.tab-icon {
+  font-size: 48rpx;
+}
+
+.tab-text {
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.scan-section {
+  padding: 40rpx 24rpx;
+}
+
+.scan-box {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 80rpx 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.05);
+}
+
+.scan-icon {
+  width: 160rpx;
+  height: 160rpx;
+  background: linear-gradient(135deg, #fff7e6, #fff);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4rpx solid #ffe58f;
+}
+
+.scan-icon text {
+  font-size: 80rpx;
+}
+
+.scan-tip {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.scan-hint {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.manual-section {
+  padding: 40rpx 24rpx;
+}
+
+.input-group {
+  display: flex;
+  gap: 20rpx;
+}
+
+.code-input {
+  flex: 1;
+  background: #fff;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  font-size: 32rpx;
+  text-align: center;
+  letter-spacing: 8rpx;
+}
+
+.search-btn {
+  padding: 24rpx 40rpx;
+  background: #ff6700;
+  color: #fff;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+}
+
+.result-section {
+  padding: 0 24rpx;
+  max-height: 0;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.result-section.show {
+  max-height: 800rpx;
+}
+
+.result-card {
+  background: #fff;
+  border-radius: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.08);
+}
+
+.result-header {
+  background: linear-gradient(135deg, #52c41a, #95de64);
+  padding: 24rpx;
+}
+
+.result-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #fff;
+}
+
+.result-body {
+  padding: 24rpx;
+}
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.result-row:last-child {
+  border-bottom: none;
+}
+
+.row-label {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.row-value {
+  font-size: 26rpx;
+  color: #333;
+}
+
+.row-value.highlight {
+  font-size: 32rpx;
+  color: #ff6700;
+  font-weight: 600;
+}
+
+.result-actions {
+  display: flex;
+  gap: 20rpx;
+  padding: 24rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.action-btn {
+  flex: 1;
+  text-align: center;
+  padding: 24rpx;
+  border-radius: 44rpx;
+  font-size: 28rpx;
+}
+
+.action-btn.cancel {
+  background: #f5f5f5;
+  color: #666;
+}
+
+.action-btn.confirm {
+  background: #ff6700;
+  color: #fff;
+}
+
+.recent-section {
+  padding: 40rpx 24rpx 0;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.section-more {
+  font-size: 24rpx;
+  color: #ff6700;
+}
+
+.recent-list {
+  background: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.recent-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.recent-item:last-child {
+  border-bottom: none;
+}
+
+.recent-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.recent-order-no {
+  font-size: 26rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.recent-customer {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.recent-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8rpx;
+}
+
+.recent-time {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.recent-status {
+  font-size: 22rpx;
+  color: #52c41a;
+  background: #f6ffed;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+}
+
+.empty-tip {
+  text-align: center;
+  padding: 60rpx;
+  color: #999;
+  font-size: 26rpx;
+}

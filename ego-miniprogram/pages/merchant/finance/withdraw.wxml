@@ -1,0 +1,114 @@
+<view class="container">
+  <view class="balance-info">
+    <text class="balance-label">可提现余额</text>
+    <text class="balance-value">¥{{availableBalance}}</text>
+  </view>
+
+  <view class="withdraw-form">
+    <view class="form-title">提现金额</view>
+    <view class="amount-input-wrap">
+      <text class="currency-symbol">¥</text>
+      <input
+        class="amount-input"
+        type="digit"
+        placeholder="0.00"
+        value="{{withdrawAmount}}"
+        bindinput="onWithdrawAmountInput"
+      />
+      <view class="all-btn" bindtap="selectAllAmount">全部</view>
+    </view>
+    <view class="fee-info">
+      <text class="fee-label">手续费：¥{{fee}}</text>
+      <text class="fee-hint">（提现金额的0.5%）</text>
+    </view>
+    <view class="actual-info">
+      <text class="actual-label">实际到账</text>
+      <text class="actual-value">¥{{actualAmount}}</text>
+    </view>
+  </view>
+
+  <view class="account-section" bindtap="showAccountSelector">
+    <text class="section-title">收款账户</text>
+    <view class="account-card">
+      <view class="account-icon">
+        <text wx:if="{{accounts[selectedAccountIndex].type === 'bank'}}">🏦</text>
+        <text wx:else>💳</text>
+      </view>
+      <view class="account-info">
+        <text class="account-name">{{accounts[selectedAccountIndex].name}}</text>
+        <text class="account-no">{{accounts[selectedAccountIndex].cardNo || accounts[selectedAccountIndex].account}}</text>
+      </view>
+      <text class="account-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="action-section">
+    <view class="confirm-btn" bindtap="confirmWithdraw">确认提现</view>
+    <view class="record-btn" bindtap="showWithdrawRecords">提现记录</view>
+  </view>
+</view>
+
+<view class="account-picker {{showAccountPicker ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="picker-mask" bindtap="closeAccountPicker"></view>
+  <view class="picker-content">
+    <view class="picker-header">
+      <text class="picker-title">选择收款账户</text>
+      <text class="picker-close" bindtap="closeAccountPicker">×</text>
+    </view>
+    <view class="picker-body">
+      <view
+        class="account-option {{selectedAccountIndex === index ? 'selected' : ''}}"
+        wx:for="{{accounts}}"
+        wx:key="id"
+        bindtap="selectAccount"
+        data-index="{{index}}"
+      >
+        <view class="option-icon">
+          <text wx:if="{{item.type === 'bank'}}">🏦</text>
+          <text wx:else>💳</text>
+        </view>
+        <view class="option-info">
+          <text class="option-name">{{item.name}}</text>
+          <text class="option-no">{{item.cardNo || item.account}}</text>
+        </view>
+        <view class="option-check" wx:if="{{selectedAccountIndex === index}}">✓</view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<view class="record-modal {{showRecordModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeRecordModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">提现记录</text>
+      <text class="modal-close" bindtap="closeRecordModal">×</text>
+    </view>
+    <scroll-view class="modal-body" scroll-y>
+      <view class="record-list">
+        <view class="record-item" wx:for="{{withdrawRecords}}" wx:key="id">
+          <view class="record-info">
+            <view class="record-amount">
+              <text class="amount">¥{{item.amount}}</text>
+              <text class="status {{item.status}}">{{item.statusText}}</text>
+            </view>
+            <view class="record-meta">
+              <text class="record-time">{{item.createTime}}</text>
+              <text class="record-account">{{item.accountName}}</text>
+            </view>
+            <view class="record-detail">
+              <text>手续费：¥{{item.fee}}</text>
+              <text>实际到账：¥{{item.actualAmount}}</text>
+            </view>
+            <view class="record-arrive" wx:if="{{item.arriveTime}}">
+              <text>到账时间：{{item.arriveTime}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="empty-tip" wx:if="{{withdrawRecords.length === 0}}">
+          <text>暂无提现记录</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>

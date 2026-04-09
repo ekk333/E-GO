@@ -1,0 +1,49 @@
+<view class="high-commission-page">
+  <view class="sort-bar">
+    <view class="sort-options">
+      <view class="sort-item {{sortType === item.id ? 'active' : ''}}" wx:for="{{sortOptions}}" wx:key="id" bindtap="switchSort" data-sorttype="{{item.id}}">
+        <text class="sort-text">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="product-list">
+    <view class="product-item" wx:for="{{products}}" wx:key="id" bindtap="viewProduct" data-id="{{item.id}}">
+      <view class="product-image-wrapper">
+        <image src="{{item.image}}" mode="aspectFill" class="product-image" />
+        <view class="hot-badge" wx:if="{{item.isHot}}">热卖</view>
+      </view>
+      <view class="product-info">
+        <view class="product-header">
+          <text class="product-name">{{item.name}}</text>
+          <view class="collect-btn {{collectedIds.indexOf(item.id) > -1 ? 'collected' : ''}}" bindtap="toggleCollect" data-id="{{item.id}}" catchtap="toggleCollect">
+            <text>{{collectedIds.indexOf(item.id) > -1 ? '❤️' : '🤍'}}</text>
+          </view>
+        </view>
+        <view class="price-row">
+          <text class="product-price">¥{{item.price}}</text>
+          <text class="original-price">¥{{item.originalPrice}}</text>
+        </view>
+        <view class="commission-row">
+          <view class="commission-tag">
+            <text class="commission-rate">{{item.commissionRate}}佣金</text>
+            <text class="commission-amount">¥{{item.commission}}</text>
+          </view>
+          <text class="sales-count">已售{{item.sales}}</text>
+        </view>
+        <view class="action-row">
+          <view class="action-btn primary" bindtap="copyLink" data-id="{{item.id}}" catchtap="copyLink">
+            <text>🔗 复制链接</text>
+          </view>
+          <view class="action-btn secondary" bindtap="shareToFriend" data-id="{{item.id}}" catchtap="shareToFriend">
+            <text>📤 分享</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-tip">
+    <text>— 已加载全部商品 —</text>
+  </view>
+</view>

@@ -1,0 +1,107 @@
+<view class="share-center">
+  <view class="share-stats">
+    <view class="stats-header">
+      <text class="stats-title">分享数据</text>
+      <picker mode="selector" range="{{timeRanges}}" bindchange="onTimeRangeChange">
+        <text class="time-selector">{{selectedTimeRange}}</text>
+      </picker>
+    </view>
+    <view class="stats-grid">
+      <view class="stat-item">
+        <text class="stat-value">{{stats.shareCount}}</text>
+        <text class="stat-label">分享次数</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{stats.clickCount}}</text>
+        <text class="stat-label">点击人数</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{stats.orderCount}}</text>
+        <text class="stat-label">下单人数</text>
+      </view>
+      <view class="stat-item highlight">
+        <text class="stat-value">{{isLeader ? '¥' + stats.commission : stats.points + '积分'}}</text>
+        <text class="stat-label">{{isLeader ? '获得佣金' : '获得积分'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="share-tabs">
+    <view class="tab-item {{currentTab === 'record' ? 'active' : ''}}" bindtap="switchTab" data-tab="record">
+      <text>分享记录</text>
+    </view>
+    <view class="tab-item {{currentTab === 'material' ? 'active' : ''}}" bindtap="switchTab" data-tab="material">
+      <text>分享素材</text>
+    </view>
+  </view>
+
+  <view class="share-list" wx:if="{{currentTab === 'record'}}">
+    <view class="record-item" wx:for="{{shareRecords}}" wx:key="id">
+      <view class="record-header">
+        <image src="{{item.productImage}}" class="product-image" />
+        <view class="record-info">
+          <text class="product-name">{{item.productName}}</text>
+          <text class="share-time">{{item.shareTime}}</text>
+        </view>
+        <view class="share-badge {{item.type}}">{{item.typeText}}</view>
+      </view>
+      <view class="record-stats">
+        <view class="record-stat">
+          <text class="stat-num">{{item.clickCount}}</text>
+          <text class="stat-desc">点击</text>
+        </view>
+        <view class="record-stat">
+          <text class="stat-num">{{item.orderCount}}</text>
+          <text class="stat-desc">下单</text>
+        </view>
+        <view class="record-stat">
+          <text class="stat-num {{isLeader ? 'commission' : ''}}">{{isLeader ? '¥' + item.commission : item.points + '积分'}}</text>
+          <text class="stat-desc">{{isLeader ? '佣金' : '积分'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-hint" wx:if="{{shareRecords.length === 0}}">
+      <text class="empty-icon">📤</text>
+      <text class="empty-text">暂无分享记录</text>
+      <text class="empty-btn" bindtap="goShare">去分享</text>
+    </view>
+  </view>
+
+  <view class="share-material" wx:if="{{currentTab === 'material'}}">
+    <view class="material-category">
+      <text class="category-title">商品素材</text>
+      <scroll-view scroll-x class="material-scroll">
+        <view class="material-list">
+          <view class="material-item" wx:for="{{productMaterials}}" wx:key="id" bindtap="previewMaterial" data-id="{{item.id}}">
+            <image src="{{item.image}}" class="material-image" />
+            <text class="material-name">{{item.name}}</text>
+            <text class="material-share-btn">分享</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view class="material-category">
+      <text class="category-title">海报素材</text>
+      <scroll-view scroll-x class="material-scroll">
+        <view class="material-list">
+          <view class="material-item poster" wx:for="{{posterMaterials}}" wx:key="id" bindtap="previewMaterial" data-id="{{item.id}}">
+            <image src="{{item.image}}" class="material-image" />
+            <text class="material-name">{{item.name}}</text>
+            <text class="material-share-btn">分享</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view class="export-section" wx:if="{{isLeader}}">
+      <button class="btn-export" bindtap="exportReport">导出分享报表</button>
+    </view>
+  </view>
+
+  <view class="reminder-hint" wx:if="{{pendingOrderCount > 0}}">
+    <text class="hint-icon">💡</text>
+    <text class="hint-text">有{{pendingOrderCount}}位好友已浏览但未下单，邀请下单可获奖励</text>
+  </view>
+</view>

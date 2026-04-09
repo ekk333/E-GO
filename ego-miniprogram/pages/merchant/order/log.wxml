@@ -1,0 +1,59 @@
+<view class="container">
+  <view class="stats-bar">
+    <view class="stat-item">
+      <text class="stat-value">{{statData.total}}</text>
+      <text class="stat-label">累计核销</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{statData.todayCount}}</text>
+      <text class="stat-label">今日核销</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{statData.weekCount}}</text>
+      <text class="stat-label">本周核销</text>
+    </view>
+  </view>
+
+  <view class="filter-bar">
+    <view class="filter-tabs">
+      <view
+        class="filter-tab {{dateRange === item.id ? 'active' : ''}}"
+        wx:for="{{dateRangeOptions}}"
+        wx:key="id"
+        bindtap="selectDateRange"
+        data-id="{{item.id}}"
+      >
+        {{item.name}}
+      </view>
+    </view>
+    <view class="filter-actions">
+      <text class="action-btn" bindtap="exportLogs">导出</text>
+    </view>
+  </view>
+
+  <view class="log-list">
+    <view class="log-group" wx:for="{{filteredLogs}}" wx:key="date">
+      <view class="group-header">
+        <text class="group-date">{{item.date}}</text>
+        <text class="group-count">{{item.logs.length}}笔</text>
+      </view>
+      <view class="group-items">
+        <view class="log-item" wx:for="{{item.logs}}" wx:key="id" bindtap="goToOrderDetail" data-id="{{item.orderId}}">
+          <view class="log-time">{{item.verifyTime}}</view>
+          <view class="log-info">
+            <text class="log-order-no">{{item.orderNo}}</text>
+            <text class="log-customer">{{item.customerName}}</text>
+          </view>
+          <view class="log-operator">
+            <text class="operator-name">{{item.operator}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{filteredLogs.length === 0}}">
+      <text class="empty-icon">📋</text>
+      <text class="empty-text">暂无核销记录</text>
+    </view>
+  </view>
+</view>

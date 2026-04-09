@@ -1,0 +1,166 @@
+<view class="container" wx:if="{{order}}">
+  <view class="order-status-bar {{order.status}}">
+    <view class="status-info">
+      <text class="status-icon">{{order.status === 'pending_pickup' ? '✓' : order.status === 'completed' ? '📦' : '⏳'}}</text>
+      <text class="status-text">{{order.statusText}}</text>
+    </view>
+    <view class="status-time" wx:if="{{order.verifyTime}}">
+      <text>核销时间：{{order.verifyTime}}</text>
+    </view>
+  </view>
+
+  <view class="section customer-section">
+    <view class="section-title">客户信息</view>
+    <view class="customer-card">
+      <view class="customer-row">
+        <text class="label">客户姓名</text>
+        <text class="value">{{order.customerName}}</text>
+      </view>
+      <view class="customer-row">
+        <text class="label">联系电话</text>
+        <view class="value-row">
+          <text class="value">{{order.customerPhone}}</text>
+          <text class="action-btn" bindtap="callCustomer">拨打</text>
+        </view>
+      </view>
+      <view class="customer-row" wx:if="{{order.pickupCode}}">
+        <text class="label">自提码</text>
+        <view class="value-row">
+          <text class="value highlight">{{order.pickupCode}}</text>
+          <text class="action-btn" bindtap="copyOrderNo">复制</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section group-section" wx:if="{{order.isGroupOrder && order.groupLeaderName}}">
+    <view class="section-title">团长信息</view>
+    <view class="group-card">
+      <view class="group-info">
+        <text class="group-icon">👑</text>
+        <text class="group-name">{{order.groupLeaderName}}</text>
+      </view>
+      <text class="group-tag">推广团长</text>
+    </view>
+  </view>
+
+  <view class="section product-section">
+    <view class="section-title">商品明细</view>
+    <view class="product-list">
+      <view class="product-item" wx:for="{{order.productDetails}}" wx:key="productId">
+        <image class="product-image" src="{{item.image}}" mode="aspectFill" wx:if="{{item.image}}" />
+        <view class="product-info">
+          <text class="product-name">{{item.name}}</text>
+          <view class="product-meta">
+            <text class="product-price">¥{{item.price}}</text>
+            <text class="product-qty">x{{item.quantity || 1}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="order-summary">
+      <view class="summary-row">
+        <text class="summary-label">商品总额</text>
+        <text class="summary-value">¥{{order.amount}}</text>
+      </view>
+      <view class="summary-row total">
+        <text class="summary-label">实付金额</text>
+        <text class="summary-value highlight">¥{{order.amount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section order-info-section">
+    <view class="section-title">订单信息</view>
+    <view class="info-list">
+      <view class="info-row">
+        <text class="info-label">订单编号</text>
+        <view class="info-value-row">
+          <text class="info-value">{{order.orderNo}}</text>
+          <text class="copy-btn" bindtap="copyOrderNo">复制</text>
+        </view>
+      </view>
+      <view class="info-row">
+        <text class="info-label">下单时间</text>
+        <text class="info-value">{{order.createTime}}</text>
+      </view>
+      <view class="info-row" wx:if="{{order.remark}}">
+        <text class="info-label">订单备注</text>
+        <text class="info-value remark">{{order.remark}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section log-section" wx:if="{{order.logs && order.logs.length > 0}}">
+    <view class="section-title">操作记录</view>
+    <view class="log-list">
+      <view class="log-item" wx:for="{{order.logs}}" wx:key="index">
+        <view class="log-dot"></view>
+        <view class="log-content">
+          <text class="log-text">{{item.content}}</text>
+          <view class="log-meta">
+            <text class="log-time">{{item.time}}</text>
+            <text class="log-operator">{{item.operator}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="action-bar">
+    <view class="action-btn default" bindtap="showQuickActions">更多操作</view>
+    <view class="action-btn primary" bindtap="showRemarkModalFn" wx:if="{{order.status === 'pending_pickup'}}">核销订单</view>
+  </view>
+</view>
+
+<view class="empty-state" wx:if="{{!order}}">
+  <text class="empty-icon">📦</text>
+  <text class="empty-text">订单不存在</text>
+</view>
+
+<view class="remark-modal {{showRemarkModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeRemarkModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">添加备注</text>
+      <text class="modal-close" bindtap="closeRemarkModal">×</text>
+    </view>
+    <view class="modal-body">
+      <textarea
+        class="remark-input"
+        placeholder="请输入备注信息..."
+        value="{{remarkText}}"
+        bindinput="onRemarkInput"
+        maxlength="200"
+      />
+      <text class="word-count">{{remarkText.length}}/200</text>
+    </view>
+    <view class="modal-footer">
+      <view class="submit-btn" bindtap="saveRemark">保存备注</view>
+    </view>
+  </view>
+</view>
+
+<view class="log-modal {{showLogModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeLogModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">操作记录</text>
+      <text class="modal-close" bindtap="closeLogModal">×</text>
+    </view>
+    <scroll-view class="log-scroll" scroll-y>
+      <view class="log-list-modal">
+        <view class="log-item" wx:for="{{orderLogs}}" wx:key="index">
+          <view class="log-dot"></view>
+          <view class="log-content">
+            <text class="log-text">{{item.content}}</text>
+            <view class="log-meta">
+              <text class="log-time">{{item.time}}</text>
+              <text class="log-operator">{{item.operator}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>

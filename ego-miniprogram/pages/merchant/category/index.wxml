@@ -1,0 +1,142 @@
+<view class="container">
+  <view class="header-bar">
+    <view class="tip-text">长按拖动可调整分类顺序</view>
+    <view class="sort-btn" bindtap="showSortModal">批量排序</view>
+  </view>
+
+  <view class="category-list">
+    <view
+      class="category-item"
+      wx:for="{{categories}}"
+      wx:key="id"
+    >
+      <view class="category-info" bindtap="goToProducts" data-id="{{item.id}}">
+        <view class="category-icon">
+          <text>📁</text>
+        </view>
+        <view class="category-detail">
+          <text class="category-name">{{item.name}}</text>
+          <text class="category-count">{{item.productCount}}个商品</text>
+        </view>
+        <text class="category-arrow">›</text>
+      </view>
+
+      <view class="category-actions">
+        <view class="action-btn" bindtap="moveCategoryUp" data-index="{{index}}" wx:if="{{index > 0}}">↑</view>
+        <view class="action-btn" bindtap="moveCategoryDown" data-index="{{index}}" wx:if="{{index < categories.length - 1}}">↓</view>
+        <view class="action-btn edit" bindtap="showEditCategoryModal" data-id="{{item.id}}">编辑</view>
+        <view class="action-btn delete" bindtap="deleteCategory" data-id="{{item.id}}">删除</view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{categories.length === 0}}">
+      <text class="empty-icon">📂</text>
+      <text class="empty-text">暂无分类</text>
+      <text class="empty-hint">点击下方按钮添加第一个分类</text>
+    </view>
+  </view>
+
+  <view class="add-category-btn" bindtap="showAddCategoryModal">
+    <text class="add-icon">+</text>
+    <text>添加分类</text>
+  </view>
+</view>
+
+<view class="modal {{showAddModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeAddModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">添加分类</text>
+      <text class="modal-close" bindtap="closeAddModal">×</text>
+    </view>
+    <view class="modal-body">
+      <view class="input-group">
+        <view class="input-label">分类名称</view>
+        <input
+          class="input-field"
+          placeholder="请输入分类名称"
+          value="{{categoryName}}"
+          bindinput="onCategoryNameInput"
+          maxlength="20"
+        />
+      </view>
+      <view class="input-group">
+        <view class="input-label">排序序号</view>
+        <input
+          class="input-field"
+          type="number"
+          placeholder="数字越小越靠前"
+          value="{{categorySort}}"
+          bindinput="onCategorySortInput"
+        />
+      </view>
+    </view>
+    <view class="modal-footer">
+      <view class="modal-btn cancel" bindtap="closeAddModal">取消</view>
+      <view class="modal-btn confirm" bindtap="saveNewCategory">确定</view>
+    </view>
+  </view>
+</view>
+
+<view class="modal {{showEditModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeEditModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">编辑分类</text>
+      <text class="modal-close" bindtap="closeEditModal">×</text>
+    </view>
+    <view class="modal-body">
+      <view class="input-group">
+        <view class="input-label">分类名称</view>
+        <input
+          class="input-field"
+          placeholder="请输入分类名称"
+          value="{{categoryName}}"
+          bindinput="onCategoryNameInput"
+          maxlength="20"
+        />
+      </view>
+      <view class="input-group">
+        <view class="input-label">排序序号</view>
+        <input
+          class="input-field"
+          type="number"
+          placeholder="数字越小越靠前"
+          value="{{categorySort}}"
+          bindinput="onCategorySortInput"
+        />
+      </view>
+    </view>
+    <view class="modal-footer">
+      <view class="modal-btn cancel" bindtap="closeEditModal">取消</view>
+      <view class="modal-btn confirm" bindtap="saveEditCategory">确定</view>
+    </view>
+  </view>
+</view>
+
+<view class="modal {{showSortModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeSortModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">批量排序</text>
+      <text class="modal-close" bindtap="closeSortModal">×</text>
+    </view>
+    <view class="modal-body">
+      <view class="sort-tip">请输入所有分类的新排序，用逗号分隔：</view>
+      <view class="current-order">
+        <text class="order-label">当前排序：</text>
+        <text class="order-value">{{currentSortOrder}}</text>
+      </view>
+      <input
+        class="input-field sort-input"
+        placeholder="例如：4,2,1,3"
+        bindinput="onSortInput"
+      />
+      <text class="sort-hint">提示：分类数量为{{categories.length}}个</text>
+    </view>
+    <view class="modal-footer">
+      <view class="modal-btn cancel" bindtap="closeSortModal">取消</view>
+      <view class="modal-btn confirm" bindtap="updateSort">确定</view>
+    </view>
+  </view>
+</view>

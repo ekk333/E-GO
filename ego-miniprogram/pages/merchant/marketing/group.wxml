@@ -1,0 +1,247 @@
+<view class="container">
+  <view class="filter-bar">
+    <view class="filter-tabs">
+      <view
+        class="filter-tab {{activeFilter === item.id ? 'active' : ''}}"
+        wx:for="{{filterTabs}}"
+        wx:key="id"
+        bindtap="switchFilter"
+        data-id="{{item.id}}"
+      >
+        {{item.name}}
+      </view>
+    </view>
+    <view class="create-btn" bindtap="showCreateModal">+ 创建活动</view>
+  </view>
+
+  <view class="activity-list">
+    <view
+      class="activity-card"
+      wx:for="{{filteredActivities}}"
+      wx:key="id"
+      bindtap="showActivityDetail"
+      data-id="{{item.id}}"
+    >
+      <view class="card-header">
+        <view class="product-info">
+          <text class="product-name">{{item.productName}}</text>
+          <view class="activity-tags">
+            <text class="tag" wx:if="{{item.enableLeader}}">团长推广</text>
+          </view>
+        </view>
+        <view class="activity-status {{item.status}}">
+          <text wx:if="{{item.status === 'ongoing'}}">进行中</text>
+          <text wx:elif="{{item.status === 'pending'}}">未开始</text>
+          <text wx:else>已结束</text>
+        </view>
+      </view>
+
+      <view class="card-body">
+        <view class="price-info">
+          <view class="price-row">
+            <text class="label">拼团价</text>
+            <text class="group-price">¥{{item.groupPrice}}</text>
+            <text class="original-price">¥{{item.originalPrice}}</text>
+          </view>
+          <view class="info-row">
+            <text class="label">成团人数</text>
+            <text class="value">{{item.groupSize}}人</text>
+          </view>
+        </view>
+        <view class="stats-info">
+          <view class="stat-item">
+            <text class="stat-value">{{item.participantCount}}</text>
+            <text class="stat-label">参与</text>
+          </view>
+          <view class="stat-item">
+            <text class="stat-value">{{item.completedCount}}</text>
+            <text class="stat-label">成团</text>
+          </view>
+          <view class="stat-item">
+            <text class="stat-value">{{item.orderCount}}</text>
+            <text class="stat-label">订单</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="card-footer">
+        <text class="time-info">有效期：{{item.startTime}} 至 {{item.endTime}}</text>
+        <view class="card-actions">
+          <view class="action-btn" bindtap="showActivityOrders" data-id="{{item.id}}" catchtap="noop">订单</view>
+          <view class="action-btn" bindtap="deleteActivity" data-id="{{item.id}}" catchtap="noop">删除</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{filteredActivities.length === 0}}">
+      <text class="empty-icon">🎯</text>
+      <text class="empty-text">暂无拼团活动</text>
+      <view class="create-tip" bindtap="showCreateModal">点击创建第一个拼团活动</view>
+    </view>
+  </view>
+</view>
+
+<view class="detail-modal {{showDetailModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeDetailModal"></view>
+  <view class="modal-content" wx:if="{{currentActivity}}">
+    <view class="modal-header">
+      <text class="modal-title">活动详情</text>
+      <text class="modal-close" bindtap="closeDetailModal">×</text>
+    </view>
+    <scroll-view class="modal-body" scroll-y>
+      <view class="detail-section">
+        <view class="detail-title">基本信息</view>
+        <view class="detail-row">
+          <text class="detail-label">商品名称</text>
+          <text class="detail-value">{{currentActivity.productName}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">拼团价格</text>
+          <text class="detail-value highlight">¥{{currentActivity.groupPrice}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">原价</text>
+          <text class="detail-value">¥{{currentActivity.originalPrice}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">成团人数</text>
+          <text class="detail-value">{{currentActivity.groupSize}}人</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">活动时长</text>
+          <text class="detail-value">{{currentActivity.duration}}小时</text>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <view class="detail-title">活动数据</view>
+        <view class="data-grid">
+          <view class="data-item">
+            <text class="data-value">{{currentActivity.participantCount}}</text>
+            <text class="data-label">参与人数</text>
+          </view>
+          <view class="data-item">
+            <text class="data-value">{{currentActivity.completedCount}}</text>
+            <text class="data-label">成团数</text>
+          </view>
+          <view class="data-item">
+            <text class="data-value">{{currentActivity.orderCount}}</text>
+            <text class="data-label">订单数</text>
+          </view>
+          <view class="data-item">
+            <text class="data-value">{{currentActivity.completionRate}}%</text>
+            <text class="data-label">成团率</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <view class="detail-title">时间设置</view>
+        <view class="detail-row">
+          <text class="detail-label">开始时间</text>
+          <text class="detail-value">{{currentActivity.startTime}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">结束时间</text>
+          <text class="detail-value">{{currentActivity.endTime}}</text>
+        </view>
+      </view>
+
+      <view class="detail-section" wx:if="{{currentActivity.enableLeader}}">
+        <view class="detail-title">团长设置</view>
+        <view class="detail-row">
+          <text class="detail-label">团长佣金</text>
+          <text class="detail-value highlight">¥{{currentActivity.leaderCommission}}</text>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="modal-footer">
+      <view class="action-btn danger" bindtap="endActivity" data-id="{{currentActivity.id}}">结束活动</view>
+      <view class="action-btn" bindtap="showActivityOrders" data-id="{{currentActivity.id}}">查看订单</view>
+    </view>
+  </view>
+</view>
+
+<view class="create-modal {{showCreateModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeCreateModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">创建拼团活动</text>
+      <text class="modal-close" bindtap="closeCreateModal">×</text>
+    </view>
+    <scroll-view class="modal-body" scroll-y>
+      <view class="form-section">
+        <view class="form-title">选择商品</view>
+        <view class="product-select">
+          <view
+            class="product-option {{createForm.productId === item.id ? 'selected' : ''}}"
+            wx:for="{{products}}"
+            wx:key="id"
+            bindtap="selectProduct"
+            data-id="{{item.id}}"
+          >
+            <text class="product-name">{{item.name}}</text>
+            <text class="product-price">¥{{item.price}}</text>
+          </view>
+          <view class="empty-tip" wx:if="{{products.length === 0}}">暂无可选商品</view>
+        </view>
+      </view>
+
+      <view class="form-section">
+        <view class="form-title">价格设置</view>
+        <view class="form-row">
+          <view class="form-group">
+            <text class="form-label">拼团价</text>
+            <input
+              class="form-input"
+              type="digit"
+              placeholder="输入拼团价格"
+              value="{{createForm.groupPrice}}"
+              data-field="groupPrice"
+              bindinput="onFormInput"
+            />
+          </view>
+          <view class="form-group">
+            <text class="form-label">成团人数</text>
+            <input
+              class="form-input"
+              type="number"
+              placeholder="人数"
+              value="{{createForm.groupSize}}"
+              data-field="groupSize"
+              bindinput="onFormInput"
+            />
+          </view>
+        </view>
+      </view>
+
+      <view class="form-section">
+        <view class="form-title">时间设置</view>
+        <view class="form-row">
+          <view class="form-group">
+            <text class="form-label">活动时长（小时）</text>
+            <input
+              class="form-input"
+              type="number"
+              placeholder="如：24"
+              value="{{createForm.duration}}"
+              data-field="duration"
+              bindinput="onFormInput"
+            />
+          </view>
+        </view>
+      </view>
+
+      <view class="form-section">
+        <view class="form-title">团长推广</view>
+        <view class="switch-row">
+          <text class="switch-label">开启团长推广</text>
+          <switch checked="{{createForm.enableLeader}}" bindchange="onLeaderChange" color="#ff6700" />
+        </view>
+      </view>
+    </scroll-view>
+    <view class="modal-footer">
+      <view class="submit-btn" bindtap="createActivity">创建活动</view>
+    </view>
+  </view>
+</view>

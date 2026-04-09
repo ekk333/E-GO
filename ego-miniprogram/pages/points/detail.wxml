@@ -1,0 +1,94 @@
+<view class="points-page">
+  <view class="points-header" animation="{{animationData}}">
+    <view class="header-bg-pattern"></view>
+    <view class="balance-section">
+      <view class="balance-label-row">
+        <text class="balance-label">我的积分</text>
+        <text class="rules-btn" bindtap="goToEarnRules">获取规则</text>
+      </view>
+      <view class="balance-amount">
+        <text class="amount-value">{{points.balance}}</text>
+        <text class="amount-unit">积分</text>
+      </view>
+    </view>
+    <view class="points-stats">
+      <view class="stat-item earn">
+        <text class="stat-value">+{{points.totalEarned}}</text>
+        <text class="stat-label">累计获取</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item use">
+        <text class="stat-value">-{{points.totalUsed}}</text>
+        <text class="stat-label">累计使用</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tab-section">
+    <view class="tab-bar">
+      <view class="tab-item {{currentTab === 'all' ? 'active' : ''}}" bindtap="switchTab" data-tab="all">
+        <text class="tab-text">全部</text>
+        <view class="tab-count" wx:if="{{records.length}}">{{records.length}}</view>
+      </view>
+      <view class="tab-item {{currentTab === 'earn' ? 'active' : ''}}" bindtap="switchTab" data-tab="earn">
+        <text class="tab-text">获取</text>
+        <view class="tab-count" wx:if="{{earningRecords.length}}">{{earningRecords.length}}</view>
+      </view>
+      <view class="tab-item {{currentTab === 'use' ? 'active' : ''}}" bindtap="switchTab" data-tab="use">
+        <text class="tab-text">使用</text>
+        <view class="tab-count" wx:if="{{usingRecords.length}}">{{usingRecords.length}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="records-section" animation="{{animationData}}">
+    <view class="records-list" wx:if="{{filteredRecords.length > 0}}">
+      <view class="record-item {{item.type}}" wx:for="{{filteredRecords}}" wx:key="id">
+        <view class="record-icon-wrapper">
+          <view class="record-icon {{item.type}}">
+            <text wx:if="{{item.type === 'earn'}}">+</text>
+            <text wx:else>-</text>
+          </view>
+        </view>
+        <view class="record-content">
+          <view class="record-header">
+            <text class="record-title">{{item.title}}</text>
+            <text class="record-amount {{item.type}}">{{item.amount}}</text>
+          </view>
+          <view class="record-meta">
+            <text class="record-time">{{item.time}}</text>
+            <text class="record-balance">余额：{{item.balance}}</text>
+          </view>
+          <text class="record-order" wx:if="{{item.orderNo}}">订单号：{{item.orderNo}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="empty-state" wx:else>
+      <text class="empty-icon">📋</text>
+      <text class="empty-text">暂无记录</text>
+    </view>
+  </view>
+
+  <view class="tips-section">
+    <view class="tips-header">
+      <text class="tips-title">💡 积分小贴士</text>
+    </view>
+    <view class="tips-list">
+      <view class="tip-item">
+        <text class="tip-icon">•</text>
+        <text class="tip-text">积分可兑换优惠券，100积分=1元</text>
+      </view>
+      <view class="tip-item">
+        <text class="tip-icon">•</text>
+        <text class="tip-text">每日签到可获得积分，连续签到有额外奖励</text>
+      </view>
+      <view class="tip-item">
+        <text class="tip-icon">•</text>
+        <text class="tip-text">分享商品给好友，好友下单后可获得积分奖励</text>
+      </view>
+    </view>
+    <view class="use-rules-link" bindtap="goToUseRules">
+      <text>查看积分使用规则 ›</text>
+    </view>
+  </view>
+</view>

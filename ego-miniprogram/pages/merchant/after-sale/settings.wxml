@@ -1,0 +1,129 @@
+<view class="container">
+  <view class="section">
+    <view class="section-title">售后时效设置</view>
+    <view class="setting-item">
+      <view class="setting-info">
+        <text class="setting-label">售后申请时限</text>
+        <text class="setting-desc">订单完成后可申请售后的天数</text>
+      </view>
+      <view class="setting-control">
+        <input
+          class="time-input"
+          type="number"
+          value="{{settings.afterSaleTime}}"
+          bindinput="onTimeInput"
+        />
+        <text class="unit">天</text>
+      </view>
+    </view>
+
+    <view class="setting-item">
+      <view class="setting-info">
+        <text class="setting-label">退货时限</text>
+        <text class="setting-desc">审核通过后用户退货的天数</text>
+      </view>
+      <view class="setting-control">
+        <input
+          class="time-input"
+          type="number"
+          value="{{settings.returnTime}}"
+          bindinput="onReturnTimeInput"
+        />
+        <text class="unit">天</text>
+      </view>
+    </view>
+
+    <view class="setting-item">
+      <view class="setting-info">
+        <text class="setting-label">退款处理时限</text>
+        <text class="setting-desc">确认收货后退款处理天数</text>
+      </view>
+      <view class="setting-control">
+        <input
+          class="time-input"
+          type="number"
+          value="{{settings.refundTime}}"
+          bindinput="onRefundTimeInput"
+        />
+        <text class="unit">天</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">自动拒绝设置</view>
+    <view class="setting-item">
+      <view class="setting-info">
+        <text class="setting-label">自动拒绝超时申请</text>
+        <text class="setting-desc">超过时限未处理的售后申请自动拒绝</text>
+      </view>
+      <switch
+        checked="{{settings.autoReject}}"
+        bindchange="onSwitchChange"
+        data-field="autoReject"
+        color="#667eea"
+      />
+    </view>
+
+    <view class="setting-item" wx:if="{{settings.autoReject}}">
+      <view class="setting-info">
+        <text class="setting-label">超时时间</text>
+        <text class="setting-desc">超过此时间未处理自动拒绝</text>
+      </view>
+      <view class="setting-control">
+        <input
+          class="time-input"
+          type="number"
+          value="{{settings.autoRejectTime}}"
+          bindinput="onAutoRejectTimeInput"
+        />
+        <text class="unit">小时</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">退货设置</view>
+    <view class="setting-item">
+      <view class="setting-info">
+        <text class="setting-label">允许退货退款</text>
+        <text class="setting-desc">是否允许用户申请退货退款</text>
+      </view>
+      <switch
+        checked="{{settings.allowReturn}}"
+        bindchange="onSwitchChange"
+        data-field="allowReturn"
+        color="#667eea"
+      />
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">售后规则</view>
+    <view class="rules-editor">
+      <textarea
+        class="rules-textarea"
+        placeholder="请输入售后规则说明..."
+        value="{{settings.afterSaleRules}}"
+        bindinput="onRulesInput"
+        bindblur="saveRules"
+      />
+    </view>
+  </view>
+
+  <view class="action-section">
+    <view class="sync-btn" bindtap="syncToPC">
+      <text class="sync-icon">🔄</text>
+      <text>同步至PC端</text>
+    </view>
+    <view class="reset-btn" bindtap="resetSettings">重置为默认</view>
+  </view>
+
+  <view class="tip-section">
+    <text class="tip-icon">💡</text>
+    <view class="tip-content">
+      <text class="tip-title">设置说明</text>
+      <text class="tip-text">售后规则设置将同步显示在用户端，帮助用户了解售后政策</text>
+    </view>
+  </view>
+</view>

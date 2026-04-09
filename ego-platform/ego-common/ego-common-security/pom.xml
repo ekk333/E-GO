@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.ego</groupId>
+        <artifactId>ego-common</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>ego-common-security</artifactId>
+    <name>E-GO Common Security</name>
+    <description>安全认证公共模块</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.ego</groupId>
+            <artifactId>ego-common-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.ego</groupId>
+            <artifactId>ego-common-redis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-spring-boot3-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-redis-jackson</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>

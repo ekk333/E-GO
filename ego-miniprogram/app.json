@@ -1,0 +1,122 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/category/index",
+    "pages/product/detail",
+    "pages/product/list",
+    "pages/order/list",
+    "pages/order/detail",
+    "pages/order/confirm",
+    "pages/cart/index",
+    "pages/profile/index",
+    "pages/marketing/index",
+    "pages/group-buying/index",
+    "pages/service-main/index",
+    "pages/good-things-center/index",
+    "pages/test/responsive",
+    "pages/after-sale/apply",
+    "pages/service/fish-sheep/index",
+    "pages/service/top-food/index",
+    "pages/service/attitude/index",
+    "pages/service/home-beauty/index",
+    "pages/service-detail/index",
+    "pages/store/detail",
+    "pages/login/index",
+    "pages/address/list",
+    "pages/address/edit",
+    "pages/share/index",
+    "pages/message/index",
+    "pages/message/settings",
+    "pages/merchant/index",
+    "pages/merchant/login",
+    "pages/merchant/store/index",
+    "pages/merchant/store/config",
+    "pages/merchant/store/data",
+    "pages/merchant/product/list",
+    "pages/merchant/product/add",
+    "pages/merchant/product/reviews",
+    "pages/merchant/category/index",
+    "pages/merchant/order/list",
+    "pages/merchant/order/detail",
+    "pages/merchant/order/verify",
+    "pages/merchant/order/log",
+    "pages/merchant/finance/index",
+    "pages/merchant/finance/withdraw",
+    "pages/merchant/finance/detail",
+    "pages/merchant/finance/report",
+    "pages/merchant/marketing/index",
+    "pages/merchant/marketing/group",
+    "pages/merchant/marketing/seckill",
+    "pages/merchant/marketing/coupon",
+    "pages/merchant/marketing/promotion",
+    "pages/merchant/after-sale/list",
+    "pages/merchant/after-sale/record",
+    "pages/merchant/after-sale/settings",
+    "pages/merchant/store/subaccount",
+    "pages/merchant/store/log",
+    "pages/merchant/data/dashboard",
+    "pages/merchant/data/product",
+    "pages/merchant/data/user",
+    "pages/merchant/service/account",
+    "pages/merchant/service/conversation",
+    "pages/merchant/service/chat",
+    "pages/merchant/service/settings",
+    "pages/merchant/service/stats",
+    "pages/leader/index",
+    "pages/leader/commission",
+    "pages/leader/commission/withdraw",
+    "pages/leader/promotion-data",
+    "pages/leader/high-commission",
+    "pages/leader/team",
+    "pages/points/detail",
+    "pages/coupons/list"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#fff",
+    "navigationBarTitleText": "易购社区小店",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#666",
+    "selectedColor": "#E36C09",
+    "backgroundColor": "#fff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/category/index",
+        "text": "菜单"
+      },
+      {
+        "pagePath": "pages/good-things-center/index",
+        "text": "团好物"
+      },
+      {
+        "pagePath": "pages/group-buying/index",
+        "text": "一秒抄底"
+      },
+      {
+        "pagePath": "pages/service-main/index",
+        "text": "服务"
+      },
+      {
+        "pagePath": "pages/cart/index",
+        "text": "购物车"
+      },
+      {
+        "pagePath": "pages/order/list",
+        "text": "订单"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json"
+}

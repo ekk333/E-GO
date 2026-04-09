@@ -1,0 +1,73 @@
+<view class="container">
+  <view class="chat-header">
+    <view class="customer-info" wx:if="{{conversation}}">
+      <view class="avatar">
+        <text>{{conversation.customerName.substr(0, 1)}}</text>
+      </view>
+      <view class="info-text">
+        <text class="name">{{conversation.customerName}}</text>
+        <text class="type">{{conversation.typeName}}</text>
+      </view>
+    </view>
+    <view class="header-actions">
+      <view class="action-btn" bindtap="viewOrder" wx:if="{{orderInfo}}">订单详情</view>
+    </view>
+  </view>
+
+  <view class="order-bar" wx:if="{{orderInfo}}">
+    <view class="order-info">
+      <text class="order-no">{{orderInfo.orderNo}}</text>
+      <text class="order-amount">¥{{orderInfo.amount}}</text>
+    </view>
+    <text class="order-status {{orderInfo.status}}">{{orderInfo.statusText}}</text>
+  </view>
+
+  <scroll-view class="message-list" scroll-y bindscrolltoupper="scrollToBottom">
+    <view class="message-item {{item.type}}" wx:for="{{messageList}}" wx:key="id">
+      <view class="message-avatar" wx:if="{{item.type === 'customer'}}">
+        <text>{{conversation.customerName.substr(0, 1)}}</text>
+      </view>
+      <view class="message-content-wrapper">
+        <view class="message-bubble" wx:if="{{item.type !== 'image'}}">
+          <text>{{item.content}}</text>
+        </view>
+        <view class="message-bubble image-bubble" wx:if="{{item.type === 'image'}}">
+          <image src="{{item.content}}" mode="aspectFill" />
+        </view>
+        <text class="message-time">{{item.time}}</text>
+      </view>
+      <view class="message-avatar service" wx:if="{{item.type === 'service'}}">
+        <text>服</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="quick-reply-bar" wx:if="{{quickReplies.length > 0}}">
+    <scroll-view class="quick-reply-scroll" scroll-x>
+      <view
+        class="quick-reply-item"
+        wx:for="{{quickReplies}}"
+        wx:key="id"
+        bindtap="selectQuickReply"
+        data-content="{{item.content}}"
+      >
+        {{item.content}}
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="input-bar">
+    <view class="input-actions">
+      <view class="action-icon" bindtap="chooseImage">📷</view>
+    </view>
+    <input
+      class="message-input"
+      type="text"
+      placeholder="输入消息..."
+      value="{{inputMessage}}"
+      bindinput="onInputChange"
+      bindconfirm="sendMessage"
+    />
+    <view class="send-btn" bindtap="sendMessage">发送</view>
+  </view>
+</view>

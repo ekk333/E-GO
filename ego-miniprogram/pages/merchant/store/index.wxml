@@ -1,0 +1,176 @@
+<view class="store-info-page">
+  <view class="store-header">
+    <view class="store-logo" bindtap="uploadLogo">
+      <image src="{{storeInfo.logo}}" mode="aspectFill" />
+      <view class="logo-edit">
+        <text>编辑</text>
+      </view>
+    </view>
+    <view class="store-basic">
+      <view class="store-name-row">
+        <text class="store-name">{{storeInfo.name}}</text>
+        <view class="status-tag {{storeInfo.status}}">
+          <text>{{storeInfo.statusText}}</text>
+        </view>
+      </view>
+      <text class="store-address">{{storeInfo.address}}</text>
+    </view>
+  </view>
+
+  <view class="action-cards">
+    <view class="action-card" bindtap="toggleStoreStatus">
+      <view class="action-icon {{storeInfo.status === 'open' ? 'open' : 'closed'}}">
+        <text wx:if="{{storeInfo.status === 'open'}}">🔓</text>
+        <text wx:if="{{storeInfo.status === 'closed'}}">🔒</text>
+      </view>
+      <text class="action-name">{{storeInfo.status === 'open' ? '关闭店铺' : '开启店铺'}}</text>
+    </view>
+    <view class="action-card" bindtap="goToStoreConfig">
+      <view class="action-icon config">⚙️</view>
+      <text class="action-name">门店配置</text>
+    </view>
+    <view class="action-card" bindtap="goToStoreData">
+      <view class="action-icon data">📊</view>
+      <text class="action-name">数据统计</text>
+    </view>
+  </view>
+
+  <view class="info-section">
+    <view class="section-title">基础信息</view>
+    <view class="info-list">
+      <view class="info-item" bindtap="showEditAnnouncementModal">
+        <view class="info-left">
+          <text class="info-icon">📢</text>
+          <text class="info-label">店铺公告</text>
+        </view>
+        <view class="info-right">
+          <text class="info-value announcement">{{storeInfo.announcement}}</text>
+          <text class="info-arrow">›</text>
+        </view>
+      </view>
+
+      <view class="info-item" bindtap="showEditPhoneModal">
+        <view class="info-left">
+          <text class="info-icon">📞</text>
+          <text class="info-label">联系电话</text>
+        </view>
+        <view class="info-right">
+          <text class="info-value">{{storeInfo.phone}}</text>
+          <text class="info-arrow">›</text>
+        </view>
+      </view>
+
+      <view class="info-item" bindtap="showBusinessHoursEdit">
+        <view class="info-left">
+          <text class="info-icon">🕐</text>
+          <text class="info-label">营业时间</text>
+        </view>
+        <view class="info-right">
+          <text class="info-value">{{storeInfo.businessHours.start}} - {{storeInfo.businessHours.end}}</text>
+          <text class="info-arrow">›</text>
+        </view>
+      </view>
+
+      <view class="info-item" bindtap="chooseLocation">
+        <view class="info-left">
+          <text class="info-icon">📍</text>
+          <text class="info-label">门店定位</text>
+        </view>
+        <view class="info-right">
+          <text class="info-value location">{{storeInfo.address}}</text>
+          <text class="info-arrow">›</text>
+        </view>
+      </view>
+
+      <view class="info-item" bindtap="openMap">
+        <view class="info-left">
+          <text class="info-icon">🗺️</text>
+          <text class="info-label">导航到店</text>
+        </view>
+        <view class="info-right">
+          <text class="info-value navigate">点击导航</text>
+          <text class="info-arrow">›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="info-section">
+    <view class="section-title">门店实景</view>
+    <view class="store-images">
+      <view class="image-item" wx:for="{{storeInfo.images}}" wx:key="index" bindtap="previewImages" data-index="{{index}}">
+        <image src="{{item}}" mode="aspectFill" />
+        <view class="image-delete" bindtap="deleteStoreImage" data-index="{{index}}">×</view>
+      </view>
+      <view class="add-image" bindtap="uploadStoreImage">
+        <text class="add-icon">+</text>
+        <text class="add-text">添加图片</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="info-section">
+    <view class="section-title">资质信息</view>
+    <view class="qualification-card">
+      <view class="qualification-status">
+        <view class="status-badge {{storeInfo.qualificationStatus}}">
+          <text wx:if="{{storeInfo.qualificationStatus === 'approved'}}">✓ 已认证</text>
+          <text wx:if="{{storeInfo.qualificationStatus === 'pending'}}">审核中</text>
+          <text wx:if="{{storeInfo.qualificationStatus === 'expired'}}">已过期</text>
+        </view>
+        <text class="expire-date">有效期至：{{storeInfo.qualificationExpire}}</text>
+      </view>
+      <view class="qualification-action">
+        <button class="upload-btn" bindtap="uploadQualification">上传资质</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="edit-popup" wx:if="{{showEditAnnouncement}}">
+    <view class="popup-mask" bindtap="hideEditAnnouncement"></view>
+    <view class="popup-content">
+      <view class="popup-header">
+        <text class="popup-title">编辑店铺公告</text>
+        <text class="popup-close" bindtap="hideEditAnnouncement">×</text>
+      </view>
+      <view class="popup-body">
+        <textarea
+          class="announcement-input"
+          placeholder="请输入店铺公告"
+          value="{{newAnnouncement}}"
+          bindinput="bindAnnouncementInput"
+          maxlength="100"
+        />
+        <text class="char-count">{{newAnnouncement.length}}/100</text>
+      </view>
+      <view class="popup-footer">
+        <button class="cancel-btn" bindtap="hideEditAnnouncement">取消</button>
+        <button class="save-btn" bindtap="saveAnnouncement">保存</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="edit-popup" wx:if="{{showEditPhone}}">
+    <view class="popup-mask" bindtap="hideEditPhone"></view>
+    <view class="popup-content">
+      <view class="popup-header">
+        <text class="popup-title">修改联系电话</text>
+        <text class="popup-close" bindtap="hideEditPhone">×</text>
+      </view>
+      <view class="popup-body">
+        <input
+          class="phone-input"
+          type="number"
+          maxlength="20"
+          placeholder="请输入联系电话"
+          value="{{newPhone}}"
+          bindinput="bindPhoneInput"
+        />
+      </view>
+      <view class="popup-footer">
+        <button class="cancel-btn" bindtap="hideEditPhone">取消</button>
+        <button class="save-btn" bindtap="savePhone">保存</button>
+      </view>
+    </view>
+  </view>
+</view>

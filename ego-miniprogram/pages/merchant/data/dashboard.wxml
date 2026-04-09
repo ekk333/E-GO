@@ -1,0 +1,130 @@
+<view class="container">
+  <view class="header-bar">
+    <text class="header-title">经营数据看板</text>
+    <view class="header-actions">
+      <view class="action-btn" bindtap="goToProductAnalysis">商品分析</view>
+      <view class="action-btn" bindtap="goToUserAnalysis">用户分析</view>
+    </view>
+  </view>
+
+  <view class="date-filter">
+    <view
+      class="filter-btn {{dateRange === 'today' ? 'active' : ''}}"
+      bindtap="switchDateRange"
+      data-range="today"
+    >今日</view>
+    <view
+      class="filter-btn {{dateRange === 'week' ? 'active' : ''}}"
+      bindtap="switchDateRange"
+      data-range="week"
+    >近7天</view>
+    <view
+      class="filter-btn {{dateRange === 'month' ? 'active' : ''}}"
+      bindtap="switchDateRange"
+      data-range="month"
+    >近30天</view>
+  </view>
+
+  <view class="overview-card">
+    <view class="card-title">核心指标</view>
+    <view class="overview-grid">
+      <view class="grid-item">
+        <view class="item-value">{{overview.todayOrders}}</view>
+        <view class="item-label">订单量</view>
+        <view class="item-change {{comparison.orderChange >= 0 ? 'up' : 'down'}}">
+          {{comparison.orderChange >= 0 ? '↑' : '↓'}} {{comparison.orderChange >= 0 ? comparison.orderChange : -comparison.orderChange}}%
+        </view>
+      </view>
+      <view class="grid-item">
+        <view class="item-value">¥{{formatAmount(overview.todayAmount)}}</view>
+        <view class="item-label">成交额</view>
+        <view class="item-change {{comparison.amountChange >= 0 ? 'up' : 'down'}}">
+          {{comparison.amountChange >= 0 ? '↑' : '↓'}} {{comparison.amountChange >= 0 ? comparison.amountChange : -comparison.amountChange}}%
+        </view>
+      </view>
+      <view class="grid-item">
+        <view class="item-value">{{overview.todayCustomers}}</view>
+        <view class="item-label">成交用户</view>
+        <view class="item-change {{comparison.customerChange >= 0 ? 'up' : 'down'}}">
+          {{comparison.customerChange >= 0 ? '↑' : '↓'}} {{comparison.customerChange >= 0 ? comparison.customerChange : -comparison.customerChange}}%
+        </view>
+      </view>
+      <view class="grid-item">
+        <view class="item-value">¥{{overview.avgOrderValue}}</view>
+        <view class="item-label">客单价</view>
+        <view class="item-change">-</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="stats-card">
+    <view class="stats-row">
+      <view class="stats-item">
+        <view class="stats-value">{{overview.todayVisits}}</view>
+        <view class="stats-label">访客数</view>
+        <view class="stats-change {{comparison.visitChange >= 0 ? 'up' : 'down'}}">
+          {{comparison.visitChange >= 0 ? '↑' : '↓'}} {{comparison.visitChange >= 0 ? comparison.visitChange : -comparison.visitChange}}%
+        </view>
+      </view>
+      <view class="stats-item">
+        <view class="stats-value">{{overview.conversionRate}}%</view>
+        <view class="stats-label">转化率</view>
+        <view class="stats-change">-</view>
+      </view>
+      <view class="stats-item">
+        <view class="stats-value">{{overview.groupBuyOrders}}</view>
+        <view class="stats-label">团长推广订单</view>
+        <view class="stats-change">-</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="trend-card">
+    <view class="card-title">近7天趋势</view>
+    <view class="trend-chart">
+      <view class="chart-y-axis">
+        <text>200</text>
+        <text>150</text>
+        <text>100</text>
+        <text>50</text>
+        <text>0</text>
+      </view>
+      <view class="chart-content">
+        <view class="chart-bars">
+          <view
+            class="bar-item"
+            wx:for="{{trendData.orders}}"
+            wx:key="index"
+          >
+            <view class="bar" style="height: {{item * 2}}rpx"></view>
+          </view>
+        </view>
+        <view class="chart-labels">
+          <text wx:for="{{trendData.dates}}" wx:key="index">{{item}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="trend-legend">
+      <view class="legend-item">
+        <view class="legend-color order"></view>
+        <text>订单量</text>
+      </view>
+      <view class="legend-item">
+        <view class="legend-color amount"></view>
+        <text>成交额(百元)</text>
+      </view>
+      <view class="legend-item">
+        <view class="legend-color visitor"></view>
+        <text>访客数</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tip-card">
+    <text class="tip-icon">💡</text>
+    <view class="tip-content">
+      <text class="tip-title">数据说明</text>
+      <text class="tip-text">数据每30分钟更新一次，实时反映店铺经营状况</text>
+    </view>
+  </view>
+</view>

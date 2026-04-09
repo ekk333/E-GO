@@ -1,0 +1,272 @@
+<view class="container">
+  <view class="stats-bar">
+    <view class="stat-item">
+      <text class="stat-value">{{statistics.pending || 0}}</text>
+      <text class="stat-label">待处理</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{statistics.processing || 0}}</text>
+      <text class="stat-label">处理中</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">¥{{statistics.totalRefund || 0}}</text>
+      <text class="stat-label">已退款</text>
+    </view>
+  </view>
+
+  <view class="filter-bar">
+    <view class="filter-tabs">
+      <view
+        class="filter-tab {{activeFilter === item.id ? 'active' : ''}}"
+        wx:for="{{filterTabs}}"
+        wx:key="id"
+        bindtap="switchFilter"
+        data-id="{{item.id}}"
+      >
+        {{item.name}}
+      </view>
+    </view>
+    <view class="filter-actions">
+      <view class="action-text" bindtap="goToRecord">记录</view>
+      <view class="action-text" bindtap="goToSettings">设置</view>
+    </view>
+  </view>
+
+  <view class="type-filter">
+    <view
+      class="type-btn {{typeFilter === 'all' ? 'active' : ''}}"
+      bindtap="switchTypeFilter"
+      data-id="all"
+    >全部</view>
+    <view
+      class="type-btn {{typeFilter === 'refund' ? 'active' : ''}}"
+      bindtap="switchTypeFilter"
+      data-id="refund"
+    >仅退款</view>
+    <view
+      class="type-btn {{typeFilter === 'return' ? 'active' : ''}}"
+      bindtap="switchTypeFilter"
+      data-id="return"
+    >退货退款</view>
+  </view>
+
+  <scroll-view class="list-scroll" scroll-y>
+    <view class="after-sale-list">
+      <view
+        class="after-sale-card"
+        wx:for="{{filteredList}}"
+        wx:key="id"
+        bindtap="showAfterSaleDetail"
+        data-id="{{item.id}}"
+      >
+        <view class="card-header">
+          <view class="order-info">
+            <text class="order-no">{{item.orderNo}}</text>
+            <text class="type-tag {{item.type}}">{{item.typeText}}</text>
+          </view>
+          <view class="status-badge {{item.status}}">
+            <text>{{item.statusText}}</text>
+          </view>
+        </view>
+
+        <view class="card-body">
+          <view class="product-info">
+            <text class="product-name">{{item.productName}}</text>
+            <text class="product-desc">{{item.reason}}</text>
+          </view>
+          <view class="amount-info">
+            <text class="amount-label">退款金额</text>
+            <text class="amount-value">¥{{item.amount}}</text>
+          </view>
+        </view>
+
+        <view class="card-footer">
+          <text class="apply-time">{{item.applyTime}}</text>
+          <text class="customer-name">{{item.customerName}}</text>
+        </view>
+
+        <view class="card-actions" catchtap="noop" wx:if="{{item.status === 'pending'}}">
+          <view class="action-btn reject" bindtap="rejectAfterSale" data-id="{{item.id}}">拒绝</view>
+          <view class="action-btn approve" bindtap="approveAfterSale" data-id="{{item.id}}">同意</view>
+        </view>
+
+        <view class="card-actions" catchtap="noop" wx:if="{{item.status === 'processing'}}">
+          <view class="action-btn primary" bindtap="confirmReceiveGoods" data-id="{{item.id}}">确认收货</view>
+        </view>
+      </view>
+
+      <view class="empty-state" wx:if="{{filteredList.length === 0}}">
+        <text class="empty-icon">📋</text>
+        <text class="empty-text">暂无售后申请</text>
+      </view>
+    </view>
+  </scroll-view>
+</view>
+
+<view class="detail-modal {{showDetailModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeDetailModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">售后详情</text>
+      <text class="modal-close" bindtap="closeDetailModal">×</text>
+    </view>
+    <scroll-view class="modal-body" scroll-y wx:if="{{currentAfterSale}}">
+      <view class="detail-section">
+        <view class="detail-title">订单信息</view>
+        <view class="detail-row">
+          <text class="detail-label">订单编号</text>
+          <text class="detail-value">{{currentAfterSale.orderNo}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">售后类型</text>
+          <text class="detail-value">{{currentAfterSale.typeText}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">申请时间</text>
+          <text class="detail-value">{{currentAfterSale.applyTime}}</text>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <view class="detail-title">商品信息</view>
+        <view class="detail-row">
+          <text class="detail-label">商品名称</text>
+          <text class="detail-value">{{currentAfterSale.productName}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">退款金额</text>
+          <text class="detail-value highlight">¥{{currentAfterSale.amount}}</text>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <view class="detail-title">用户信息</view>
+        <view class="detail-row">
+          <text class="detail-label">用户姓名</text>
+          <text class="detail-value">{{currentAfterSale.customerName}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">联系电话</text>
+          <text class="detail-value">{{currentAfterSale.customerPhone}}</text>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <view class="detail-title">售后原因</view>
+        <view class="reason-box">
+          <text class="reason-title">{{currentAfterSale.reason}}</text>
+          <text class="reason-desc">{{currentAfterSale.description}}</text>
+        </view>
+      </view>
+
+      <view class="detail-section" wx:if="{{currentAfterSale.returnAddress}}">
+        <view class="detail-title">退货地址</view>
+        <view class="address-box">
+          <text class="address-contact">{{currentAfterSale.returnAddress.contact}} {{currentAfterSale.returnAddress.phone}}</text>
+          <text class="address-detail">{{currentAfterSale.returnAddress.address}}</text>
+        </view>
+      </view>
+
+      <view class="detail-section" wx:if="{{currentAfterSale.rejectReason}}">
+        <view class="detail-title">拒绝原因</view>
+        <view class="reason-box error">
+          <text class="reason-desc">{{currentAfterSale.rejectReason}}</text>
+        </view>
+      </view>
+
+      <view class="detail-section" wx:if="{{currentAfterSale.refundTime}}">
+        <view class="detail-title">退款信息</view>
+        <view class="detail-row">
+          <text class="detail-label">退款时间</text>
+          <text class="detail-value">{{currentAfterSale.refundTime}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">退款金额</text>
+          <text class="detail-value highlight">¥{{currentAfterSale.refundAmount}}</text>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="modal-footer" wx:if="{{currentAfterSale && currentAfterSale.status === 'pending'}}">
+      <view class="action-btn reject" bindtap="rejectAfterSale">拒绝</view>
+      <view class="action-btn approve" bindtap="approveAfterSale" data-id="{{currentAfterSale.id}}">同意</view>
+    </view>
+    <view class="modal-footer" wx:if="{{currentAfterSale && currentAfterSale.status === 'processing'}}">
+      <view class="action-btn primary full" bindtap="confirmReceiveGoods">确认收货并退款</view>
+    </view>
+  </view>
+</view>
+
+<view class="address-modal {{showReturnAddressModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeReturnAddressModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">填写退货地址</text>
+      <text class="modal-close" bindtap="closeReturnAddressModal">×</text>
+    </view>
+    <view class="modal-body">
+      <view class="form-group">
+        <text class="form-label">收货人</text>
+        <input
+          class="form-input"
+          type="text"
+          placeholder="请输入收货人姓名"
+          value="{{returnAddressForm.contact}}"
+          data-field="contact"
+          bindinput="onReturnAddressInput"
+        />
+      </view>
+      <view class="form-group">
+        <text class="form-label">联系电话</text>
+        <input
+          class="form-input"
+          type="tel"
+          placeholder="请输入联系电话"
+          value="{{returnAddressForm.phone}}"
+          data-field="phone"
+          bindinput="onReturnAddressInput"
+        />
+      </view>
+      <view class="form-group">
+        <text class="form-label">退货地址</text>
+        <textarea
+          class="form-textarea"
+          placeholder="请输入详细退货地址"
+          value="{{returnAddressForm.address}}"
+          data-field="address"
+          bindinput="onReturnAddressInput"
+        />
+      </view>
+    </view>
+    <view class="modal-footer">
+      <view class="submit-btn" bindtap="confirmReturnGoods">确认</view>
+    </view>
+  </view>
+</view>
+
+<view class="refund-modal {{showRefundModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeRefundModal"></view>
+  <view class="modal-content small">
+    <view class="modal-header">
+      <text class="modal-title">确认退款</text>
+      <text class="modal-close" bindtap="closeRefundModal">×</text>
+    </view>
+    <view class="modal-body">
+      <view class="refund-amount">
+        <text class="amount-label">退款金额</text>
+        <view class="amount-input">
+          <text class="currency">¥</text>
+          <input
+            class="input-field"
+            type="digit"
+            value="{{refundForm.amount}}"
+            data-field="amount"
+            bindinput="onRefundInput"
+          />
+        </view>
+      </view>
+    </view>
+    <view class="modal-footer">
+      <view class="submit-btn" bindtap="confirmRefund">确认退款</view>
+    </view>
+  </view>
+</view>

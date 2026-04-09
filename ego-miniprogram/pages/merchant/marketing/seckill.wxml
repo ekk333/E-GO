@@ -1,0 +1,227 @@
+<view class="container">
+  <view class="filter-bar">
+    <view class="filter-tabs">
+      <view
+        class="filter-tab {{activeFilter === item.id ? 'active' : ''}}"
+        wx:for="{{filterTabs}}"
+        wx:key="id"
+        bindtap="switchFilter"
+        data-id="{{item.id}}"
+      >
+        {{item.name}}
+      </view>
+    </view>
+    <view class="create-btn" bindtap="showCreateModal">+ 创建活动</view>
+  </view>
+
+  <view class="activity-list">
+    <view
+      class="activity-card"
+      wx:for="{{filteredActivities}}"
+      wx:key="id"
+      bindtap="showActivityDetail"
+      data-id="{{item.id}}"
+    >
+      <view class="card-header">
+        <view class="product-info">
+          <text class="product-name">{{item.productName}}</text>
+          <view class="activity-tags">
+            <text class="tag warning" wx:if="{{item.warningStock}}">库存不足</text>
+          </view>
+        </view>
+        <view class="activity-status {{item.status}}">
+          <text wx:if="{{item.status === 'ongoing'}}">进行中</text>
+          <text wx:elif="{{item.status === 'upcoming'}}">即将开始</text>
+          <text wx:else>已结束</text>
+        </view>
+      </view>
+
+      <view class="card-body">
+        <view class="price-info">
+          <view class="price-row">
+            <text class="label">秒杀价</text>
+            <text class="seckill-price">¥{{item.seckillPrice}}</text>
+            <text class="original-price">¥{{item.originalPrice}}</text>
+          </view>
+          <view class="stock-row">
+            <text class="label">库存</text>
+            <text class="stock-value {{item.warningStock ? 'warning' : ''}}">{{item.stock}}件</text>
+          </view>
+        </view>
+        <view class="stats-info">
+          <view class="stat-item">
+            <text class="stat-value">{{item.soldCount}}</text>
+            <text class="stat-label">已售</text>
+          </view>
+          <view class="stat-item">
+            <text class="stat-value">{{item.orderCount}}</text>
+            <text class="stat-label">订单</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="card-footer">
+        <text class="time-info">{{item.startTime}} 至 {{item.endTime}}</text>
+        <view class="card-actions">
+          <view class="action-btn danger" bindtap="deleteActivity" data-id="{{item.id}}" catchtap="noop">删除</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{filteredActivities.length === 0}}">
+      <text class="empty-icon">⏰</text>
+      <text class="empty-text">暂无秒杀活动</text>
+      <view class="create-tip" bindtap="showCreateModal">点击创建第一个秒杀活动</view>
+    </view>
+  </view>
+</view>
+
+<view class="detail-modal {{showDetailModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeDetailModal"></view>
+  <view class="modal-content" wx:if="{{currentActivity}}">
+    <view class="modal-header">
+      <text class="modal-title">活动详情</text>
+      <text class="modal-close" bindtap="closeDetailModal">×</text>
+    </view>
+    <scroll-view class="modal-body" scroll-y>
+      <view class="detail-section">
+        <view class="detail-title">基本信息</view>
+        <view class="detail-row">
+          <text class="detail-label">商品名称</text>
+          <text class="detail-value">{{currentActivity.productName}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">秒杀价格</text>
+          <text class="detail-value highlight">¥{{currentActivity.seckillPrice}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">原价</text>
+          <text class="detail-value">¥{{currentActivity.originalPrice}}</text>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <view class="detail-title">库存信息</view>
+        <view class="detail-row">
+          <text class="detail-label">总库存</text>
+          <text class="detail-value">{{currentActivity.stock}}件</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">已售</text>
+          <text class="detail-value">{{currentActivity.soldCount}}件</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">剩余库存</text>
+          <text class="detail-value {{currentActivity.warningStock ? 'warning' : ''}}">{{currentActivity.remainStock}}件</text>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <view class="detail-title">时间设置</view>
+        <view class="detail-row">
+          <text class="detail-label">开始时间</text>
+          <text class="detail-value">{{currentActivity.startTime}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">结束时间</text>
+          <text class="detail-value">{{currentActivity.endTime}}</text>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <view class="detail-title">活动数据</view>
+        <view class="data-grid">
+          <view class="data-item">
+            <text class="data-value">{{currentActivity.orderCount}}</text>
+            <text class="data-label">订单数</text>
+          </view>
+          <view class="data-item">
+            <text class="data-value">{{currentActivity.soldCount}}</text>
+            <text class="data-label">已售</text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="modal-footer">
+      <view class="action-btn {{currentActivity.status === 'ongoing' ? 'danger' : 'primary'}}" bindtap="toggleActivityStatus" data-id="{{currentActivity.id}}">
+        {{currentActivity.status === 'ongoing' ? '结束活动' : '开启活动'}}
+      </view>
+    </view>
+  </view>
+</view>
+
+<view class="create-modal {{showCreateModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeCreateModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">创建秒杀活动</text>
+      <text class="modal-close" bindtap="closeCreateModal">×</text>
+    </view>
+    <scroll-view class="modal-body" scroll-y>
+      <view class="form-section">
+        <view class="form-title">选择商品</view>
+        <view class="product-select">
+          <view
+            class="product-option {{createForm.productId === item.id ? 'selected' : ''}}"
+            wx:for="{{products}}"
+            wx:key="id"
+            bindtap="selectProduct"
+            data-id="{{item.id}}"
+          >
+            <text class="product-name">{{item.name}}</text>
+            <text class="product-price">¥{{item.price}}</text>
+          </view>
+          <view class="empty-tip" wx:if="{{products.length === 0}}">暂无可选商品</view>
+        </view>
+      </view>
+
+      <view class="form-section">
+        <view class="form-title">价格与库存</view>
+        <view class="form-row">
+          <view class="form-group">
+            <text class="form-label">秒杀价</text>
+            <input
+              class="form-input"
+              type="digit"
+              placeholder="输入秒杀价格"
+              value="{{createForm.seckillPrice}}"
+              data-field="seckillPrice"
+              bindinput="onFormInput"
+            />
+          </view>
+          <view class="form-group">
+            <text class="form-label">秒杀库存</text>
+            <input
+              class="form-input"
+              type="number"
+              placeholder="库存数量"
+              value="{{createForm.stock}}"
+              data-field="stock"
+              bindinput="onFormInput"
+            />
+          </view>
+        </view>
+      </view>
+
+      <view class="form-section">
+        <view class="form-title">时间设置</view>
+        <view class="form-row">
+          <view class="form-group">
+            <text class="form-label">活动时长（小时）</text>
+            <input
+              class="form-input"
+              type="number"
+              placeholder="如：12"
+              value="12"
+              data-field="duration"
+              bindinput="onFormInput"
+            />
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="modal-footer">
+      <view class="submit-btn" bindtap="createActivity">创建活动</view>
+    </view>
+  </view>
+</view>

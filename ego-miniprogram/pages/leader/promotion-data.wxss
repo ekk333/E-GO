@@ -1,0 +1,280 @@
+.promotion-data-page {
+  min-height: 100vh;
+  background: #f5f5f5;
+  padding-bottom: 120rpx;
+}
+
+.filter-bar {
+  display: flex;
+  background: #fff;
+  padding: 16rpx 24rpx;
+  gap: 24rpx;
+  justify-content: center;
+}
+
+.filter-item {
+  padding: 12rpx 32rpx;
+  border-radius: 30rpx;
+  background: #f0f0f0;
+  transition: all 0.2s;
+}
+
+.filter-item.active {
+  background: #ff6700;
+}
+
+.filter-text {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.filter-item.active .filter-text {
+  color: #fff;
+  font-weight: bold;
+}
+
+.summary-section {
+  background: #fff;
+  margin: 24rpx;
+  border-radius: 16rpx;
+  padding: 24rpx;
+}
+
+.summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.summary-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.summary-period {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16rpx;
+}
+
+.summary-card {
+  background: #f8f8f8;
+  border-radius: 12rpx;
+  padding: 24rpx 16rpx;
+  text-align: center;
+}
+
+.summary-card.highlight {
+  background: linear-gradient(135deg, #ff6700 0%, #ff9500 100%);
+}
+
+.summary-card.highlight .card-value,
+.summary-card.highlight .card-label {
+  color: #fff;
+}
+
+.card-value {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.card-label {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.second-row {
+  margin-top: 16rpx;
+}
+
+.chart-section {
+  background: #fff;
+  margin: 0 24rpx 24rpx;
+  border-radius: 16rpx;
+  padding: 24rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 24rpx;
+}
+
+.chart-container {
+  display: flex;
+  margin-bottom: 24rpx;
+}
+
+.chart-y-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-right: 16rpx;
+  padding-bottom: 40rpx;
+}
+
+.chart-y-axis text {
+  font-size: 20rpx;
+  color: #999;
+  text-align: right;
+}
+
+.chart-bars {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 200rpx;
+  border-bottom: 1rpx solid #eee;
+}
+
+.bar-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.bar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 2rpx;
+}
+
+.bar {
+  width: 16rpx;
+  border-radius: 4rpx 4rpx 0 0;
+  margin-bottom: 4rpx;
+  min-height: 4rpx;
+}
+
+.bar-share {
+  background: #ff6700;
+}
+
+.bar-click {
+  background: #36abc9;
+}
+
+.bar-order {
+  background: #52c41a;
+}
+
+.bar-label-share,
+.bar-label-click,
+.bar-label-order {
+  font-size: 16rpx;
+  color: #999;
+  margin-bottom: 4rpx;
+}
+
+.bar-x-label {
+  font-size: 20rpx;
+  color: #999;
+  margin-top: 8rpx;
+}
+
+.chart-legend {
+  display: flex;
+  justify-content: center;
+  gap: 40rpx;
+  margin-top: 16rpx;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.legend-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 4rpx;
+}
+
+.legend-dot.share {
+  background: #ff6700;
+}
+
+.legend-dot.click {
+  background: #36abc9;
+}
+
+.legend-dot.order {
+  background: #52c41a;
+}
+
+.legend-text {
+  font-size: 22rpx;
+  color: #666;
+}
+
+.daily-section {
+  background: #fff;
+  margin: 0 24rpx 24rpx;
+  border-radius: 16rpx;
+  padding: 24rpx;
+}
+
+.daily-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.daily-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  background: #f8f8f8;
+  border-radius: 12rpx;
+}
+
+.daily-date {
+  font-size: 26rpx;
+  color: #333;
+  font-weight: 500;
+  width: 180rpx;
+}
+
+.daily-stats {
+  flex: 1;
+  display: flex;
+  justify-content: space-around;
+}
+
+.daily-stat {
+  text-align: center;
+}
+
+.daily-stat .stat-value {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.daily-stat .stat-label {
+  font-size: 20rpx;
+  color: #999;
+}
+
+.daily-arrow {
+  font-size: 32rpx;
+  color: #ccc;
+  margin-left: 16rpx;
+}

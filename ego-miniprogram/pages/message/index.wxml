@@ -1,0 +1,131 @@
+<view class="message-center">
+  <view class="header-bar">
+    <text class="header-title">消息中心</text>
+    <view class="header-right">
+      <view class="settings-btn" bindtap="goToSettings">设置</view>
+    </view>
+  </view>
+
+  <view class="unread-bar" wx:if="{{unreadCount > 0}}">
+    <view class="unread-left">
+      <text class="unread-icon">🔔</text>
+      <text class="unread-text">您有 {{unreadCount}} 条未读消息</text>
+    </view>
+    <view class="mark-read-btn" bindtap="markAllAsRead">全部已读</view>
+  </view>
+
+  <scroll-view class="tabs-scroll" scroll-x>
+    <view class="tabs-container">
+      <view
+        class="tab-item {{activeTab === item.id ? 'active' : ''}}"
+        wx:for="{{tabs}}"
+        wx:key="id"
+        wx:if="{{!item.leaderOnly || isLeader}}"
+        bindtap="switchTab"
+        data-id="{{item.id}}"
+      >
+        <text class="tab-name">{{item.name}}</text>
+        <view class="tab-badge" wx:if="{{tabUnreadCounts[item.id] > 0}}">
+          <text>{{tabUnreadCounts[item.id] > 99 ? '99+' : tabUnreadCounts[item.id]}}</text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <scroll-view class="message-scroll" scroll-y>
+    <view class="message-list">
+      <view
+        class="message-item {{message.read ? 'read' : 'unread'}} {{message.priority === 'high' ? 'high-priority' : ''}}"
+        wx:for="{{filteredMessages}}"
+        wx:key="id"
+      >
+        <view class="message-icon">
+          <view class="icon-wrapper {{message.type}}">
+            <text class="icon-text" wx:if="{{message.type === 'system'}}">📢</text>
+            <text class="icon-text" wx:if="{{message.type === 'order'}}">📦</text>
+            <text class="icon-text" wx:if="{{message.type === 'after_sale'}}">🔄</text>
+            <text class="icon-text" wx:if="{{message.type === 'promotion'}}">🏆</text>
+            <text class="icon-text" wx:if="{{message.type === 'commission'}}">💰</text>
+            <text class="icon-text" wx:if="{{message.type === 'activity'}}">🎁</text>
+            <text class="icon-text" wx:if="{{message.type === 'store'}}">🏪</text>
+            <text class="icon-text" wx:if="{{message.type === 'group' || message.type === 'group_buy'}}">👥</text>
+          </view>
+          <view class="unread-dot" wx:if="{{!message.read}}"></view>
+        </view>
+
+        <view class="message-content" bindtap="viewMessage" data-id="{{message.id}}">
+          <view class="message-header">
+            <view class="message-title-row">
+              <text class="message-title">{{message.title}}</text>
+              <view class="priority-tag" wx:if="{{message.priority === 'high'}}">
+                <text>重要</text>
+              </view>
+            </view>
+            <text class="message-time">{{message.createTime}}</text>
+          </view>
+          <text class="message-desc">{{message.content}}</text>
+
+          <view class="message-actions" catchtap="noop">
+            <view class="action-btn" wx:if="{{message.orderId}}" bindtap="goToOrder" data-orderid="{{message.orderId}}">查看订单</view>
+            <view class="action-btn" wx:if="{{message.afterSaleId}}" bindtap="goToAfterSale" data-aftersaleid="{{message.afterSaleId}}">查看售后</view>
+            <view class="action-btn" wx:if="{{message.activityId}}" bindtap="goToActivity" data-activityid="{{message.activityId}}">查看活动</view>
+            <view class="action-btn" wx:if="{{message.storeId}}" bindtap="goToStore" data-storeid="{{message.storeId}}">查看门店</view>
+            <view class="action-btn delete" bindtap="deleteMessage" data-id="{{message.id}}">删除</view>
+          </view>
+        </view>
+
+        <view class="expired-tag" wx:if="{{message.expired}}">
+          <text>已过期</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{filteredMessages.length === 0}}">
+      <view class="empty-icon">📭</view>
+      <text class="empty-text">暂无消息</text>
+      <text class="empty-hint">您会在这里收到最新通知</text>
+    </view>
+
+    <view class="bottom-actions" wx:if="{{messages.length > 0}}">
+      <view class="clear-btn" bindtap="clearExpiredMessages">清空过期消息</view>
+    </view>
+  </scroll-view>
+
+  <view class="message-detail-popup" wx:if="{{showMessageDetail && currentMessage}}">
+    <view class="popup-mask" bindtap="closeMessageDetail"></view>
+    <view class="popup-content">
+      <view class="popup-header">
+        <text class="popup-title">{{currentMessage.title}}</text>
+        <text class="popup-close" bindtap="closeMessageDetail">×</text>
+      </view>
+      <view class="popup-body">
+        <view class="detail-meta">
+          <text class="detail-time">{{currentMessage.createTime}}</text>
+          <view class="detail-type {{currentMessage.type}}">
+            <text wx:if="{{currentMessage.type === 'system'}}">系统通知</text>
+            <text wx:if="{{currentMessage.type === 'order'}}">订单通知</text>
+            <text wx:if="{{currentMessage.type === 'after_sale'}}">售后通知</text>
+            <text wx:if="{{currentMessage.type === 'promotion'}}">晋升通知</text>
+            <text wx:if="{{currentMessage.type === 'commission'}}">佣金通知</text>
+            <text wx:if="{{currentMessage.type === 'activity'}}">活动通知</text>
+            <text wx:if="{{currentMessage.type === 'store'}}">门店通知</text>
+          </view>
+        </view>
+        <view class="detail-content">
+          <text>{{currentMessage.content}}</text>
+        </view>
+
+        <view class="detail-actions" wx:if="{{currentMessage.orderId || currentMessage.afterSaleId || currentMessage.activityId || currentMessage.storeId}}">
+          <view class="action-btn primary" wx:if="{{currentMessage.orderId}}" bindtap="goToOrder" data-orderid="{{currentMessage.orderId}}">查看订单</view>
+          <view class="action-btn primary" wx:if="{{currentMessage.afterSaleId}}" bindtap="goToAfterSale" data-aftersaleid="{{currentMessage.afterSaleId}}">查看售后</view>
+          <view class="action-btn primary" wx:if="{{currentMessage.activityId}}" bindtap="goToActivity" data-activityid="{{currentMessage.activityId}}">查看活动</view>
+          <view class="action-btn primary" wx:if="{{currentMessage.storeId}}" bindtap="goToStore" data-storeid="{{currentMessage.storeId}}">查看门店</view>
+        </view>
+      </view>
+      <view class="popup-footer">
+        <button class="mark-read-btn" bindtap="markAsRead" data-id="{{currentMessage.id}}">标记为已读</button>
+        <button class="delete-btn" bindtap="deleteMessage" data-id="{{currentMessage.id}}">删除</button>
+      </view>
+    </view>
+  </view>
+</view>

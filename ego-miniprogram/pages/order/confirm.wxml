@@ -1,0 +1,225 @@
+<view class="order-confirm">
+  <view class="order-content">
+
+    <view class="address-section" bindtap="chooseAddress">
+      <view class="address-icon">📍</view>
+      <view class="address-info" wx:if="{{selectedAddress}}">
+        <view class="address-row">
+          <text class="address-name">{{selectedAddress.name}}</text>
+          <text class="address-phone">{{selectedAddress.phone}}</text>
+        </view>
+        <text class="address-detail">{{selectedAddress.province}}{{selectedAddress.city}}{{selectedAddress.district}}{{selectedAddress.detail}}</text>
+        <view class="address-distance" wx:if="{{selectedAddress.distance}}">
+          <text>距您约 {{selectedAddress.distance}}km</text>
+        </view>
+      </view>
+      <view class="address-info address-empty" wx:if="{{!selectedAddress}}">
+        <text>请选择收货地址</text>
+      </view>
+      <text class="address-arrow">›</text>
+    </view>
+
+    <view class="pickup-section" bindtap="showPickupPoints">
+      <view class="pickup-header">
+        <text class="pickup-icon">🏪</text>
+        <text class="pickup-title">自提点</text>
+      </view>
+      <view class="pickup-selected" wx:if="{{selectedPickup}}">
+        <text class="pickup-name">{{selectedPickup.name}}</text>
+        <text class="pickup-distance">{{selectedPickup.distance}}km</text>
+      </view>
+      <text class="pickup-arrow">›</text>
+    </view>
+
+    <view class="promote-order-tag" wx:if="{{isPromoteOrder && leaderInfo}}">
+      <text class="tag-icon">💰</text>
+      <text class="tag-text">推广订单</text>
+      <text class="tag-leader">推广员: {{leaderInfo.name}}</text>
+    </view>
+
+    <view class="group-order-tag" wx:if="{{orderType === 'group_join' || orderType === 'group_create'}}">
+      <view class="group-order-icon">👥</view>
+      <view class="group-order-info">
+        <text class="group-order-type">{{orderType === 'group_create' ? '发起拼团' : '参与拼团'}}</text>
+        <text class="group-order-people" wx:if="{{groupInfo}}">{{groupInfo.groupPeople}}人团 · 还差{{groupInfo.groupPeople - (groupInfo.joinedCount || 0)}}人</text>
+      </view>
+    </view>
+
+    <view class="order-section">
+      <view class="section-header">
+        <text class="section-title">商品明细</text>
+      </view>
+      <view class="product-list">
+        <view class="product-item" wx:for="{{orderProducts}}" wx:key="index">
+          <image src="{{item.image}}" mode="aspectFill" class="product-image" />
+          <view class="product-info">
+            <text class="product-name">{{item.name}}</text>
+            <text class="product-specs">{{item.specs.join(' / ')}}</text>
+            <view class="product-price-row">
+              <text class="product-price">¥{{item.price}}</text>
+              <view class="product-quantity">× {{item.quantity}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="coupon-section" bindtap="showCouponPopup">
+      <view class="coupon-left">
+        <text class="coupon-icon">🎟️</text>
+        <text class="coupon-title">优惠券</text>
+      </view>
+      <view class="coupon-right">
+        <text class="coupon-value" wx:if="{{selectedCoupon}}">-¥{{selectedCoupon.amount}}</text>
+        <text class="coupon-value coupon-none" wx:if="{{!selectedCoupon && availableCoupons.length > 0}}">{{availableCoupons.length}} 张可用</text>
+        <text class="coupon-value coupon-none" wx:if="{{!selectedCoupon && availableCoupons.length === 0}}">暂无可用</text>
+        <text class="coupon-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="remark-section">
+      <view class="remark-header">
+        <text class="remark-title">订单备注</text>
+      </view>
+      <textarea
+        class="remark-input"
+        placeholder="可填写自提时间、商品要求等..."
+        maxlength="100"
+        bindinput="onRemarkInput"
+        value="{{orderRemark}}"
+      />
+    </view>
+
+    <view class="detail-section">
+      <view class="detail-row">
+        <text class="detail-label">商品金额</text>
+        <text class="detail-value">¥{{orderAmount.goodsAmount}}</text>
+      </view>
+      <view class="detail-row" wx:if="{{selectedCoupon}}">
+        <text class="detail-label">优惠券抵扣</text>
+        <text class="detail-value discount">-¥{{selectedCoupon.amount}}</text>
+      </view>
+      <view class="detail-row" wx:if="{{promoteDiscount > 0}}">
+        <text class="detail-label">推广佣金抵扣</text>
+        <text class="detail-value discount">-¥{{promoteDiscount}}</text>
+      </view>
+      <view class="detail-row detail-row--highlight">
+        <text class="detail-label">合计金额</text>
+        <text class="detail-value total">¥{{orderAmount.totalAmount}}</text>
+      </view>
+    </view>
+
+    <view class="warning-section" wx:if="{{stockWarning || pickupWarning}}">
+      <text class="warning-text" wx:if="{{stockWarning}}">⚠️ {{stockWarning}}</text>
+      <text class="warning-text" wx:if="{{pickupWarning}}">⚠️ {{pickupWarning}}</text>
+    </view>
+
+  </view>
+
+  <view class="bottom-bar">
+    <view class="total-info">
+      <text class="total-label">实付款</text>
+      <text class="total-amount">¥{{orderAmount.totalAmount}}</text>
+    </view>
+    <button class="submit-btn" bindtap="submitOrder" disabled="{{isSubmitting}}">
+      <text wx:if="{{!isSubmitting}}">提交订单</text>
+      <text wx:if="{{isSubmitting}}">提交中...</text>
+    </button>
+  </view>
+
+  <view class="coupon-popup" wx:if="{{showCoupon}}">
+    <view class="popup-mask" bindtap="closeCouponPopup"></view>
+    <view class="popup-content">
+      <view class="popup-header">
+        <text class="popup-title">选择优惠券</text>
+        <view class="popup-close" bindtap="closeCouponPopup">×</view>
+      </view>
+      <view class="coupon-list">
+        <view class="coupon-item {{coupon.disabled ? 'disabled' : ''}}" wx:for="{{allCoupons}}" wx:key="id" bindtap="selectCoupon" data-id="{{item.id}}">
+          <view class="coupon-left">
+            <text class="coupon-amount">¥{{item.amount}}</text>
+            <text class="coupon-condition">{{item.condition}}</text>
+          </view>
+          <view class="coupon-right">
+            <text class="coupon-name">{{item.name}}</text>
+            <text class="coupon-time">有效期至 {{item.endTime}}</text>
+          </view>
+          <view class="coupon-selected" wx:if="{{selectedCoupon && selectedCoupon.id === item.id}}">✓</view>
+        </view>
+        <view class="coupon-item coupon-none-btn {{!selectedCoupon ? 'active' : ''}}" bindtap="selectCoupon" data-id="none">
+          <text>不使用优惠券</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="payment-popup" wx:if="{{showPayment}}">
+    <view class="popup-mask" bindtap="closePaymentPopup"></view>
+    <view class="payment-content">
+      <view class="popup-header">
+        <text class="popup-title">订单支付</text>
+        <view class="popup-close" bindtap="closePaymentPopup">×</view>
+      </view>
+      <view class="payment-body">
+        <view class="payment-amount">
+          <text class="payment-symbol">¥</text>
+          <text class="payment-value">{{orderAmount.totalAmount}}</text>
+        </view>
+        <view class="payment-tips">
+          <text>支付金额</text>
+        </view>
+        <view class="payment-methods">
+          <view class="payment-method {{payMethod === 'wechat' ? 'active' : ''}}" bindtap="selectPayMethod" data-method="wechat">
+            <view class="method-icon">💳</view>
+            <view class="method-info">
+              <text class="method-name">微信支付</text>
+              <text class="method-desc">推荐</text>
+            </view>
+            <view class="method-check" wx:if="{{payMethod === 'wechat'}}">✓</view>
+          </view>
+          <view class="payment-method {{payMethod === 'balance' ? 'active' : ''}}" bindtap="selectPayMethod" data-method="balance">
+            <view class="method-icon">💰</view>
+            <view class="method-info">
+              <text class="method-name">余额支付</text>
+              <text class="method-desc">可用余额: ¥{{userBalance}}</text>
+            </view>
+            <view class="method-check" wx:if="{{payMethod === 'balance'}}">✓</view>
+          </view>
+        </view>
+        <view class="payment-security">
+          <text class="security-icon">🔒</text>
+          <text class="security-text">支付安全由微信支付提供保障</text>
+        </view>
+      </view>
+      <view class="payment-footer">
+        <button class="pay-btn" bindtap="doPayment" disabled="{{isPaying}}">
+          <text wx:if="{{!isPaying}}">确认支付</text>
+          <text wx:if="{{isPaying}}">支付中...</text>
+        </button>
+      </view>
+      <view class="payment-timeout">
+        <text>剩余支付时间: </text>
+        <text class="timeout-value">{{countdownTime}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="pay-result-popup" wx:if="{{showPayResult}}">
+    <view class="popup-mask"></view>
+    <view class="result-content {{payResult === 'success' ? 'success' : 'fail'}}">
+      <view class="result-icon">
+        <text wx:if="{{payResult === 'success'}}">✓</text>
+        <text wx:if="{{payResult === 'fail'}}">✗</text>
+      </view>
+      <text class="result-title" wx:if="{{payResult === 'success'}}">支付成功</text>
+      <text class="result-title" wx:if="{{payResult === 'fail'}}">支付失败</text>
+      <text class="result-msg" wx:if="{{payResult === 'fail'}}">{{payFailReason}}</text>
+      <view class="result-btns">
+        <button class="result-btn btn-primary" bindtap="goToOrderDetail" wx:if="{{payResult === 'success'}}">查看订单</button>
+        <button class="result-btn btn-retry" bindtap="retryPayment" wx:if="{{payResult === 'fail'}}">重新支付</button>
+        <button class="result-btn btn-cancel" bindtap="closePayResult" wx:if="{{payResult === 'fail'}}">取消</button>
+      </view>
+    </view>
+  </view>
+
+</view>

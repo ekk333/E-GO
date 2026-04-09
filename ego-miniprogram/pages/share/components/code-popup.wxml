@@ -1,0 +1,20 @@
+<view class="code-popup" wx:if="{{show}}">
+  <view class="popup-mask" bindtap="close"></view>
+  <view class="popup-content">
+    <view class="popup-header">
+      <text class="popup-title">口令兑换</text>
+      <text class="popup-close" bindtap="close">×</text>
+    </view>
+    <view class="popup-body">
+      <input
+        class="code-input"
+        type="text"
+        maxlength="6"
+        placeholder="请输入6位口令"
+        value="{{inputCode}}"
+        bindinput="onInput"
+      />
+      <button class="confirm-btn" bindtap="confirm">确认兑换</button>
+    </view>
+  </view>
+</view>

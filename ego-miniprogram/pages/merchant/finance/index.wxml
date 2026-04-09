@@ -1,0 +1,113 @@
+<view class="container">
+  <view class="balance-card">
+    <view class="balance-header">
+      <text class="balance-label">可用余额（元）</text>
+      <text class="balance-value">¥{{balance}}</text>
+    </view>
+    <view class="balance-actions">
+      <view class="action-btn primary" bindtap="goToWithdraw">立即提现</view>
+    </view>
+  </view>
+
+  <view class="balance-stats">
+    <view class="stat-item">
+      <text class="stat-value">¥{{pendingBalance}}</text>
+      <text class="stat-label">待结算</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">¥{{settledBalance}}</text>
+      <text class="stat-label">已结算</text>
+    </view>
+  </view>
+
+  <view class="quick-links">
+    <view class="link-item" bindtap="goToFinanceDetail">
+      <text class="link-icon">📋</text>
+      <text class="link-text">财务明细</text>
+    </view>
+    <view class="link-item" bindtap="goToFinanceReport">
+      <text class="link-icon">📊</text>
+      <text class="link-text">财务报表</text>
+    </view>
+  </view>
+
+  <view class="summary-section">
+    <view class="section-title">财务概览</view>
+    <view class="summary-grid">
+      <view class="summary-item">
+        <text class="item-label">累计收入</text>
+        <text class="item-value income">¥{{totalIncome}}</text>
+      </view>
+      <view class="summary-item">
+        <text class="item-label">平台扣点</text>
+        <text class="item-value expense">-¥{{platformFee}}</text>
+      </view>
+      <view class="summary-item">
+        <text class="item-label">佣金支出</text>
+        <text class="item-value expense">-¥{{commissionExpense}}</text>
+      </view>
+      <view class="summary-item">
+        <text class="item-label">实际收入</text>
+        <text class="item-value total">¥{{balance}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="stat-section">
+    <view class="section-title">数据统计</view>
+    <view class="stat-cards">
+      <view class="stat-card">
+        <view class="card-header">
+          <text class="card-title">今日收入</text>
+        </view>
+        <view class="card-body">
+          <text class="card-value">¥{{statData.todayIncome}}</text>
+          <text class="card-sub">{{statData.todayOrders}}笔订单</text>
+        </view>
+      </view>
+      <view class="stat-card">
+        <view class="card-header">
+          <text class="card-title">本周收入</text>
+        </view>
+        <view class="card-body">
+          <text class="card-value">¥{{statData.weekIncome}}</text>
+        </view>
+      </view>
+      <view class="stat-card">
+        <view class="card-header">
+          <text class="card-title">本月收入</text>
+        </view>
+        <view class="card-body">
+          <text class="card-value">¥{{statData.monthIncome}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="transaction-section">
+    <view class="section-header">
+      <text class="section-title">最近交易</text>
+      <text class="section-more" bindtap="goToFinanceDetail">全部 ›</text>
+    </view>
+    <view class="transaction-list">
+      <view class="transaction-item" wx:for="{{recentTransactions}}" wx:key="id">
+        <view class="transaction-icon {{item.type}}">
+          <text wx:if="{{item.type === 'order'}}">💰</text>
+          <text wx:elif="{{item.type === 'withdraw'}}">💸</text>
+          <text wx:elif="{{item.type === 'commission'}}">👑</text>
+          <text wx:elif="{{item.type === 'refund'}}">↩️</text>
+        </view>
+        <view class="transaction-info">
+          <text class="transaction-title">{{item.title}}</text>
+          <text class="transaction-time">{{item.time}}</text>
+        </view>
+        <view class="transaction-amount {{item.amount > 0 ? 'income' : 'expense'}}">
+          <text>{{item.amount > 0 ? '+' : ''}}{{item.amount}}</text>
+        </view>
+      </view>
+      <view class="empty-tip" wx:if="{{recentTransactions.length === 0}}">
+        <text>暂无交易记录</text>
+      </view>
+    </view>
+  </view>
+</view>

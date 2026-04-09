@@ -1,0 +1,140 @@
+<view class="store-detail">
+  <view class="store-header">
+    <view class="store-logo">{{store.name}}</view>
+    <view class="store-name">{{store.name}}</view>
+    <view class="store-contact-row">
+      <text bindtap="openMap">📍 {{store.address}}</text>
+      <text> | </text>
+      <text bindtap="callStore">📞 {{store.phone}}</text>
+    </view>
+    <view class="store-hours">周一至周日 {{store.openTime}}-{{store.closeTime}}</view>
+  </view>
+
+  <view class="store-section">
+    <view class="section-title">门店服务</view>
+    <view class="services-tags">
+      <text class="service-tag" wx:for="{{store.services}}" wx:key="index">{{item.icon}} {{item.name}}</text>
+    </view>
+    <view class="service-rules">
+      <text>✓ 到店自提需凭核销码</text>
+      <text>✓ 门店配送范围3公里内</text>
+    </view>
+  </view>
+
+  <view class="store-section" wx:if="{{activities.length > 0}}">
+    <view class="section-title">
+      <text>营销活动</text>
+      <text class="more-link" bindtap="viewAllActivities">全部活动 ›</text>
+    </view>
+    <view class="activities-list">
+      <view class="activity-card {{item.statusClass}}" wx:for="{{activities}}" wx:key="id" bindtap="viewActivity" data-id="{{item.id}}">
+        <view class="activity-header">
+          <view class="activity-badge {{item.statusClass}}">{{item.statusText}}</view>
+          <text class="activity-title">{{item.title}}</text>
+        </view>
+        <view class="activity-desc">{{item.description}}</view>
+        <view class="activity-footer">
+          <view class="activity-time">📅 {{item.startTime}} - {{item.endTime}}</view>
+          <view class="activity-action" wx:if="{{item.canClaim}}">
+            <text class="claim-btn">立即领取</text>
+          </view>
+          <view class="activity-claimed" wx:elif="{{item.isClaimed}}">
+            <text>已领取</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="store-section" wx:if="{{groupProducts.length > 0}}">
+    <view class="section-title">
+      <text>拼团专区</text>
+      <text class="more-link" bindtap="viewAllGroups">更多拼团 ›</text>
+    </view>
+    <view class="group-list">
+      <view class="group-card" wx:for="{{groupProducts}}" wx:key="id" bindtap="viewGroupProduct" data-id="{{item.id}}">
+        <view class="group-image-placeholder" style="background-color: {{item.color}}">
+          <text class="group-initial">{{item.name[0]}}</text>
+        </view>
+        <view class="group-info">
+          <text class="group-name">{{item.name}}</text>
+          <view class="group-price-row">
+            <text class="group-price">¥{{item.groupPrice}}</text>
+            <text class="group-original">¥{{item.originalPrice}}</text>
+          </view>
+          <view class="group-status">
+            <text class="group-people">{{item.people}}人团</text>
+            <text class="group-join" bindtap="joinGroup" data-id="{{item.id}}">去参团</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="store-section">
+    <view class="section-header">
+      <view class="section-title">全部商品</view>
+      <view class="refresh-btn" bindtap="refreshProducts">
+        <text>🔄 刷新</text>
+      </view>
+    </view>
+    <view class="loading-state" wx:if="{{isLoading}}">
+      <text>加载中...</text>
+    </view>
+    <view class="products-grid" wx:else>
+      <view class="product-grid-item" wx:for="{{products}}" wx:key="id" bindtap="viewProduct" data-id="{{item.id}}">
+        <view class="product-image-placeholder" style="background-color: {{item.color || '#E36C09'}}">
+          <text class="product-initial">{{item.name ? item.name[0] : '?'}}</text>
+        </view>
+        <view class="product-grid-info">
+          <text class="product-grid-name">{{item.name}}</text>
+          <view class="product-grid-price-row">
+            <text class="product-grid-price">¥{{item.price}}</text>
+            <text class="product-grid-original" wx:if="{{item.originalPrice}}">¥{{item.originalPrice}}</text>
+          </view>
+          <view class="product-grid-tags">
+            <text class="product-tag" wx:if="{{item.isNew}}">新品</text>
+            <text class="product-tag hot" wx:if="{{item.isHot}}">热卖</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="load-more" wx:if="{{hasMore && !isLoading}}" bindtap="loadMoreProducts">
+      <text>加载更多</text>
+    </view>
+    <view class="no-more" wx:if="{{!hasMore && products.length > 0}}">
+      <text>没有更多商品了</text>
+    </view>
+  </view>
+
+  <view class="store-section">
+    <view class="section-title">
+      <text>门店评价</text>
+      <text class="rating-text">{{store.rating}}分</text>
+    </view>
+    <view class="reviews">
+      <view class="review-item" wx:for="{{store.reviews}}" wx:key="id">
+        <view class="review-user">{{item.userName}} ★★★★★</view>
+        <view class="review-content">{{item.content}}</view>
+        <view class="review-time">{{item.createTime}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-gap"></view>
+
+  <view class="bottom-bar">
+    <view class="bar-item" bindtap="goHome">
+      <text class="bar-icon">🏠</text>
+      <text class="bar-text">首页</text>
+    </view>
+    <view class="bar-item" bindtap="contactService">
+      <text class="bar-icon">💬</text>
+      <text class="bar-text">客服</text>
+    </view>
+    <view class="bar-item" bindtap="openMap">
+      <text class="bar-icon">📍</text>
+      <text class="bar-text">导航</text>
+    </view>
+  </view>
+</view>

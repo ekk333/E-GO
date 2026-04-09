@@ -1,0 +1,92 @@
+<view class="container">
+  <view class="mode-tabs">
+    <view class="mode-tab {{scanMode ? 'active' : ''}}" bindtap="switchToScan">
+      <text class="tab-icon">📱</text>
+      <text class="tab-text">扫码核销</text>
+    </view>
+    <view class="mode-tab {{manualMode ? 'active' : ''}}" bindtap="switchToManual">
+      <text class="tab-icon">⌨️</text>
+      <text class="tab-text">手动输入</text>
+    </view>
+  </view>
+
+  <view class="scan-section" wx:if="{{scanMode}}">
+    <view class="scan-box" bindtap="startScan">
+      <view class="scan-icon">
+        <text>📷</text>
+      </view>
+      <text class="scan-tip">点击扫描自提码</text>
+      <text class="scan-hint">对准订单二维码或条形码扫描</text>
+    </view>
+  </view>
+
+  <view class="manual-section" wx:if="{{manualMode}}">
+    <view class="input-group">
+      <input
+        class="code-input"
+        type="text"
+        placeholder="请输入6位核销码"
+        value="{{verifyCode}}"
+        bindinput="onVerifyCodeInput"
+        maxlength="6"
+      />
+      <view class="search-btn" bindtap="searchOrder">查询</view>
+    </view>
+  </view>
+
+  <view class="result-section {{showResult ? 'show' : ''}}" wx:if="{{scanResult}}">
+    <view class="result-card">
+      <view class="result-header">
+        <text class="result-title">订单信息</text>
+      </view>
+      <view class="result-body">
+        <view class="result-row">
+          <text class="row-label">订单号</text>
+          <text class="row-value">{{scanResult.orderNo}}</text>
+        </view>
+        <view class="result-row">
+          <text class="row-label">客户姓名</text>
+          <text class="row-value">{{scanResult.customerName}}</text>
+        </view>
+        <view class="result-row">
+          <text class="row-label">联系电话</text>
+          <text class="row-value">{{scanResult.customerPhone}}</text>
+        </view>
+        <view class="result-row">
+          <text class="row-label">订单金额</text>
+          <text class="row-value highlight">¥{{scanResult.amount}}</text>
+        </view>
+        <view class="result-row">
+          <text class="row-label">自提码</text>
+          <text class="row-value highlight">{{scanResult.pickupCode}}</text>
+        </view>
+      </view>
+      <view class="result-actions">
+        <view class="action-btn cancel" bindtap="cancelVerify">取消</view>
+        <view class="action-btn confirm" bindtap="confirmVerify">确认核销</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="recent-section">
+    <view class="section-header">
+      <text class="section-title">最近核销</text>
+      <text class="section-more" bindtap="goToLogs">查看全部 ›</text>
+    </view>
+    <view class="recent-list">
+      <view class="recent-item" wx:for="{{recentVerifies}}" wx:key="id" bindtap="goToOrderDetail" data-id="{{item.orderId}}">
+        <view class="recent-info">
+          <text class="recent-order-no">{{item.orderNo}}</text>
+          <text class="recent-customer">{{item.customerName}}</text>
+        </view>
+        <view class="recent-meta">
+          <text class="recent-time">{{item.verifyTime}}</text>
+          <text class="recent-status">已核销</text>
+        </view>
+      </view>
+      <view class="empty-tip" wx:if="{{recentVerifies.length === 0}}">
+        <text>暂无核销记录</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,185 @@
+<view class="cart">
+  <view class="header-bar">
+    <text class="header-title">购物车</text>
+    <view class="header-right" bindtap="toggleNoticePanel">
+      <text class="icon-notice">🔔</text>
+      <view class="notice-badge" wx:if="{{unreadCount > 0}}">{{unreadCount}}</view>
+    </view>
+  </view>
+
+  <view class="notice-panel" wx:if="{{showNoticePanel && notices.length > 0}}">
+    <view class="notice-header">
+      <text class="notice-title">提醒</text>
+      <text class="notice-close" bindtap="toggleNoticePanel">×</text>
+    </view>
+    <view class="notice-list">
+      <view class="notice-item" wx:for="{{notices}}" wx:key="index">
+        <view class="notice-icon" wx:if="{{item.type === 'price_drop'}}">📉</view>
+        <view class="notice-icon" wx:if="{{item.type === 'stock_low'}}">⚠️</view>
+        <view class="notice-icon" wx:if="{{item.type === 'commission'}}">💰</view>
+        <view class="notice-content">
+          <text class="notice-item-title">{{item.title}}</text>
+          <text class="notice-item-content">{{item.content}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <scroll-view class="cart-content" scroll-y wx:if="{{cartItems.length > 0}}">
+    <view class="cart-list">
+      <view class="cart-item {{item.stockStatus === 'low' ? 'stock-low' : ''}} {{item.stockStatus === 'out' || item.stockStatus === 'offline' ? 'item-invalid' : ''}}"
+        wx:for="{{cartItems}}"
+        wx:key="id"
+        data-index="{{index}}"
+      >
+        <view class="item-checkbox" bindtap="toggleSelect" data-index="{{index}}">
+          <checkbox checked="{{item.checked}}" />
+        </view>
+
+        <view class="item-image" bindtap="goToProduct" data-id="{{item.productId}}">
+          <image src="{{item.image}}" mode="aspectFill" />
+          <view class="invalid-overlay" wx:if="{{item.stockStatus === 'out' || item.stockStatus === 'offline'}}">
+            <text>已失效</text>
+          </view>
+          <view class="promotion-tag" wx:if="{{item.isHighCommission && isLeader}}">
+            <text>高佣金</text>
+          </view>
+        </view>
+
+        <view class="item-content">
+          <view class="item-header" bindtap="goToProduct" data-id="{{item.productId}}">
+            <text class="item-name">{{item.name}}</text>
+          </view>
+          <view class="item-specs">
+            <text class="item-spec">{{item.spec}}</text>
+          </view>
+          <view class="item-tags">
+            <text class="stock-tag {{item.stockStatus === 'low' ? 'stock-warning' : ''}}" wx:if="{{item.stockStatus === 'low'}}">
+              库存紧张
+            </text>
+            <text class="commission-tag" wx:if="{{item.commission && isLeader}}">
+              预估佣金 ¥{{item.commission}}
+            </text>
+          </view>
+          <view class="item-footer">
+            <view class="item-price-row">
+              <text class="item-price">¥{{item.price}}</text>
+              <text class="item-original" wx:if="{{item.originalPrice && item.originalPrice != item.price}}">
+                ¥{{item.originalPrice}}
+              </text>
+            </view>
+            <view class="quantity-control">
+              <view class="qty-btn {{item.quantity <= 1 || item.stockStatus !== 'normal' ? 'disabled' : ''}}"
+                bindtap="decreaseQuantity"
+                data-index="{{index}}">－</view>
+              <text class="qty-value">{{item.quantity}}</text>
+              <view class="qty-btn {{item.quantity >= item.stock || item.stockStatus !== 'normal' ? 'disabled' : ''}}"
+                bindtap="increaseQuantity"
+                data-index="{{index}}">＋</view>
+            </view>
+          </view>
+        </view>
+
+        <view class="item-delete" bindtap="deleteItem" data-index="{{index}}">
+          <text>删除</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="invalid-section" wx:if="{{invalidItems.length > 0}}">
+      <view class="invalid-header">
+        <text class="invalid-title">失效商品 ({{invalidItems.length}})</text>
+        <view class="invalid-actions">
+          <text class="invalid-clear" bindtap="clearInvalidItems">清空失效</text>
+          <text class="invalid-toggle" bindtap="toggleInvalidTips">
+            {{showInvalidTips ? '收起' : '展开'}}
+          </text>
+        </view>
+      </view>
+      <view class="invalid-list" wx:if="{{showInvalidTips}}">
+        <view class="invalid-item" wx:for="{{invalidItems}}" wx:key="id">
+          <image src="{{item.image}}" class="invalid-image" mode="aspectFill" />
+          <view class="invalid-info">
+            <text class="invalid-name">{{item.name}}</text>
+            <text class="invalid-reason">
+              {{item.status === 'offline' ? '商品已下架' : '库存不足'}}
+            </text>
+          </view>
+          <text class="invalid-status">已失效</text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="empty-cart" wx:if="{{cartItems.length === 0 && invalidItems.length === 0}}">
+    <view class="empty-icon">🛒</view>
+    <text class="empty-text">购物车是空的</text>
+    <text class="empty-hint">快去挑选心仪的商品吧</text>
+    <button class="empty-btn" bindtap="goShopping">去购物</button>
+  </view>
+
+  <view class="bottom-bar" wx:if="{{cartItems.length > 0}}">
+    <view class="bottom-left">
+      <view class="select-all" bindtap="toggleSelectAll">
+        <checkbox checked="{{selectAll}}" />
+        <text class="select-label">全选</text>
+      </view>
+      <view class="total-info">
+        <view class="price-row">
+          <text class="total-label">合计：</text>
+          <text class="total-price">¥{{totalPrice}}</text>
+        </view>
+        <view class="discount-row" wx:if="{{discountAmount > 0}}">
+          <text class="discount-text">已优惠 ¥{{discountAmount}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-right">
+      <view class="commission-info" wx:if="{{isLeader && totalCommission > 0}}">
+        <text class="commission-label">预估佣金</text>
+        <text class="commission-value">¥{{totalCommission}}</text>
+      </view>
+      <button class="checkout-btn" bindtap="checkout" disabled="{{selectedCount === 0}}">
+        结算{{selectedCount > 0 ? '(' + selectedCount + ')' : ''}}
+      </button>
+    </view>
+  </view>
+
+  <view class="coupon-popup" wx:if="{{showCouponSelector}}">
+    <view class="popup-mask" bindtap="hideCouponSelector"></view>
+    <view class="popup-content coupon-content">
+      <view class="popup-header">
+        <text class="popup-title">选择优惠券</text>
+        <text class="popup-close" bindtap="hideCouponSelector">×</text>
+      </view>
+      <view class="coupon-list">
+        <view class="coupon-item"
+          wx:for="{{availableCoupons}}"
+          wx:key="id"
+          bindtap="selectCoupon"
+          data-index="{{index}}"
+        >
+          <view class="coupon-left">
+            <text class="coupon-value">¥{{item.value}}</text>
+            <text class="coupon-type">{{item.type === 'discount' ? '折扣券' : '现金券'}}</text>
+          </view>
+          <view class="coupon-right">
+            <text class="coupon-name">{{item.name}}</text>
+            <text class="coupon-limit" wx:if="{{item.minAmount}}">满{{item.minAmount}}元可用</text>
+            <text class="coupon-time">有效期至 {{item.endTimeStr}}</text>
+          </view>
+        </view>
+      </view>
+      <button class="remove-coupon-btn" wx:if="{{selectedCoupon}}" bindtap="removeCoupon">不使用优惠券</button>
+    </view>
+  </view>
+
+  <view class="selected-coupon-bar" wx:if="{{selectedCoupon && cartItems.length > 0}}" bindtap="showCouponSelector">
+    <view class="coupon-bar-left">
+      <text class="coupon-bar-icon">🎫</text>
+      <text class="coupon-bar-text">已选优惠券：{{selectedCoupon.name}}</text>
+    </view>
+    <text class="coupon-bar-arrow">›</text>
+  </view>
+</view>

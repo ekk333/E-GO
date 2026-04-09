@@ -1,0 +1,169 @@
+<view class="container">
+  <view class="form-section">
+    <view class="section-title">商品分类</view>
+    <picker mode="selector" range="{{categories}}" range-key="name" bindchange="onCategoryChange" value="{{categoryIndex}}">
+      <view class="picker-row">
+        <text class="picker-label">{{categories[categoryIndex].name}}</text>
+        <text class="picker-arrow">›</text>
+      </view>
+    </picker>
+  </view>
+
+  <view class="form-section">
+    <view class="section-title">基础信息</view>
+    <view class="input-group">
+      <view class="input-label">商品名称</view>
+      <input class="input-field" placeholder="请输入商品名称" value="{{productName}}" bindinput="onProductNameInput" maxlength="50" />
+    </view>
+    <view class="input-group">
+      <view class="input-label">商品副标题</view>
+      <input class="input-field" placeholder="请输入商品副标题（选填）" value="{{productSubtitle}}" bindinput="onProductSubtitleInput" maxlength="100" />
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="section-title">价格库存</view>
+    <view class="input-row">
+      <view class="input-group half">
+        <view class="input-label">商品价格（元）</view>
+        <input class="input-field" type="digit" placeholder="0.00" value="{{price}}" bindinput="onPriceInput" />
+      </view>
+      <view class="input-group half">
+        <view class="input-label">原价（元）</view>
+        <input class="input-field" type="digit" placeholder="划线价" value="{{originalPrice}}" bindinput="onOriginalPriceInput" />
+      </view>
+    </view>
+    <view class="input-group">
+      <view class="input-label">库存数量</view>
+      <input class="input-field" type="number" placeholder="请输入库存数量" value="{{stock}}" bindinput="onStockInput" />
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="section-title">商品主图</view>
+    <view class="image-section">
+      <block wx:if="{{mainImage}}">
+        <view class="main-image-wrap">
+          <image class="main-image" src="{{mainImage}}" mode="aspectFill" />
+          <view class="image-actions">
+            <view class="image-btn" bindtap="chooseMainImage">重新上传</view>
+            <view class="image-btn danger" bindtap="removeMainImage">删除</view>
+          </view>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="upload-grid">
+          <view class="upload-item" bindtap="chooseMainImage">
+            <text class="upload-icon">+</text>
+            <text class="upload-text">从相册选择</text>
+          </view>
+          <view class="upload-item camera" bindtap="takeMainPhoto">
+            <text class="upload-icon">📷</text>
+            <text class="upload-text">拍照上传</text>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="section-title">
+      <text>商品详情图</text>
+      <text class="section-hint">{{detailImages.length}}/9</text>
+    </view>
+    <view class="detail-images">
+      <view class="detail-image-item" wx:for="{{detailImages}}" wx:key="index">
+        <image src="{{item}}" mode="aspectFill" />
+        <view class="remove-badge" bindtap="removeDetailImage" data-index="{{index}}">×</view>
+      </view>
+      <view class="detail-image-item add" bindtap="chooseDetailImages" wx:if="{{detailImages.length < 9}}">
+        <text class="upload-icon">+</text>
+        <text class="upload-text">添加图片</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="section-title">
+      <text>规格设置</text>
+      <view class="add-spec-btn" bindtap="addSpec">+ 添加规格</view>
+    </view>
+    <view class="specs-list" wx:if="{{specs.length > 0}}">
+      <view class="spec-item" wx:for="{{specs}}" wx:key="index">
+        <view class="spec-info">
+          <text class="spec-name">{{item.name}}</text>
+          <text class="spec-options">{{item.options.join('、')}}</text>
+        </view>
+        <view class="spec-actions">
+          <text class="spec-edit" bindtap="editSpec" data-index="{{index}}">编辑</text>
+          <text class="spec-delete" bindtap="deleteSpec" data-index="{{index}}">删除</text>
+        </view>
+      </view>
+    </view>
+    <view class="empty-specs" wx:else>
+      <text>暂无规格，点击上方添加</text>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="section-title">推广设置</view>
+    <view class="switch-row">
+      <view class="switch-info">
+        <text class="switch-label">高佣金推广</text>
+        <text class="switch-hint">开启后获得更高佣金比例</text>
+      </view>
+      <switch checked="{{isHighCommission}}" bindchange="onHighCommissionChange" color="#ff6b6b" />
+    </view>
+    <view class="switch-row">
+      <view class="switch-info">
+        <text class="switch-label">参与拼团</text>
+        <text class="switch-hint">允许用户发起拼团购买</text>
+      </view>
+      <switch checked="{{isGroup}}" bindchange="onGroupChange" color="#ff6b6b" />
+    </view>
+    <view class="switch-row">
+      <view class="switch-info">
+        <text class="switch-label">参与秒杀</text>
+        <text class="switch-hint">参与限时秒杀活动</text>
+      </view>
+      <switch checked="{{isSeckill}}" bindchange="onSeckillChange" color="#ff6b6b" />
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="section-title">其他设置</view>
+    <view class="switch-row">
+      <view class="switch-info">
+        <text class="switch-label">发布后立即上架</text>
+        <text class="switch-hint">关闭则保存为草稿</text>
+      </view>
+      <switch checked="{{status == 'onsale'}}" bindchange="onStatusChange" color="#ff6b6b" />
+    </view>
+  </view>
+
+  <view class="action-bar">
+    <view class="action-btn draft" bindtap="saveDraft">保存草稿</view>
+    <view class="action-btn primary" bindtap="publishProduct">立即发布</view>
+  </view>
+</view>
+
+<view class="spec-modal {{showSpecEditor ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="cancelSpec"></view>
+  <view class="modal-content">
+    <view class="modal-title">{{currentSpecIndex >= 0 ? '编辑规格' : '添加规格'}}</view>
+    <view class="modal-body">
+      <view class="input-group">
+        <view class="input-label">规格名称</view>
+        <input class="input-field" placeholder="如：颜色、尺码" value="{{currentSpecName}}" bindinput="onSpecNameInput" />
+      </view>
+      <view class="input-group">
+        <view class="input-label">规格选项（逗号分隔）</view>
+        <input class="input-field" placeholder="如：红色,蓝色,绿色" value="{{currentSpecOptions}}" bindinput="onSpecOptionsInput" />
+      </view>
+    </view>
+    <view class="modal-actions">
+      <view class="modal-btn cancel" bindtap="cancelSpec">取消</view>
+      <view class="modal-btn confirm" bindtap="saveSpec">确定</view>
+    </view>
+  </view>
+</view>

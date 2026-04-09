@@ -1,0 +1,210 @@
+<view class="service-detail">
+  <view class="detail-header">
+    <image src="{{service.image}}" mode="aspectFill" class="service-image" />
+    <view class="service-brief">
+      <text class="service-name">{{service.name}}</text>
+      <text class="service-desc">{{service.description}}</text>
+      <view class="service-tags">
+        <text class="tag">{{catalogMap[service.catalog]}}</text>
+        <text class="tag">好评率{{service.rating}}%</text>
+        <text class="tag">已服务{{service.sales}}次</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="detail-content">
+    <view class="content-section">
+      <view class="section-title">
+        <text>服务内容</text>
+      </view>
+      <view class="section-body">
+        <text class="service-content">{{service.content || '专业团队为您提供优质的上门服务，服务内容包括但不限于：上门勘察、方案制定、专业施工、售后服务等全流程服务。'}}</text>
+      </view>
+    </view>
+
+    <view class="content-section">
+      <view class="section-title">
+        <text>服务商家</text>
+      </view>
+      <view class="section-body">
+        <view class="merchant-info" bindtap="callMerchant">
+          <view class="merchant-avatar">
+            <image src="{{merchant.avatar || '/assets/default-avatar.png'}}" mode="aspectFill" />
+          </view>
+          <view class="merchant-detail">
+            <text class="merchant-name">{{merchant.name}}</text>
+            <text class="merchant-phone">{{merchant.phone}}</text>
+            <view class="merchant-rating">
+              <text class="stars">★★★★★</text>
+              <text class="rating-score">{{merchant.rating}}</text>
+            </view>
+          </view>
+          <view class="call-btn">
+            <text>联系商家</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="content-section">
+      <view class="section-title">
+        <text>服务评价</text>
+      </view>
+      <view class="section-body">
+        <view class="reviews-list">
+          <view class="review-item" wx:for="{{reviews}}" wx:key="id">
+            <view class="review-header">
+              <image src="{{item.avatar}}" mode="aspectFill" class="review-avatar" />
+              <view class="review-info">
+                <text class="review-name">{{item.userName}}</text>
+                <text class="review-time">{{item.createTime}}</text>
+              </view>
+              <view class="review-rating">
+                <text wx:for="{{item.rating}}" wx:key="*this">★</text>
+              </view>
+            </view>
+            <text class="review-content">{{item.content}}</text>
+          </view>
+        </view>
+        <view class="more-reviews" bindtap="viewAllReviews">
+          <text>查看全部评价</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="content-section">
+      <view class="section-title">
+        <text>预约时间</text>
+        <text class="section-hint">仅支持7天内预约</text>
+      </view>
+      <view class="section-body">
+        <view class="date-selector">
+          <scroll-view scroll-x class="date-scroll">
+            <view class="date-list">
+              <view class="date-item {{item.isToday ? 'today' : ''}} {{selectedDate === item.dateStr ? 'selected' : ''}} {{item.disabled ? 'disabled' : ''}}"
+                    wx:for="{{dateList}}" wx:key="dateStr"
+                    bindtap="selectDate" data-index="{{index}}">
+                <text class="date-week">{{item.dayName}}</text>
+                <text class="date-day">{{item.day}}</text>
+                <text class="date-month">{{item.month}}月</text>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
+        <view class="time-selector" wx:if="{{selectedDate}}">
+          <view class="time-header">
+            <text class="time-title">{{selectedDateDisplay}}</text>
+            <text class="time-hint">请选择服务时间</text>
+          </view>
+          <view class="time-grid">
+            <view class="time-item {{item.disabled ? 'disabled' : ''}} {{selectedTime === item.time ? 'selected' : ''}}"
+                  wx:for="{{timeList}}" wx:key="time"
+                  bindtap="selectTime" data-index="{{index}}">
+              <text>{{item.time}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="content-section">
+      <view class="section-title">
+        <text>预约信息</text>
+      </view>
+      <view class="section-body">
+        <view class="form-item">
+          <text class="form-label">联系人</text>
+          <input class="form-input" placeholder="请输入联系人姓名" value="{{formData.userName}}" bindinput="onInputChange" data-field="userName" />
+        </view>
+        <view class="form-item">
+          <text class="form-label">联系电话</text>
+          <input class="form-input" type="number" placeholder="请输入联系电话" value="{{formData.userPhone}}" bindinput="onInputChange" data-field="userPhone" />
+        </view>
+        <view class="form-item">
+          <text class="form-label">服务地址</text>
+          <input class="form-input" placeholder="请输入服务地址" value="{{formData.address}}" bindinput="onInputChange" data-field="address" />
+        </view>
+        <view class="form-item">
+          <text class="form-label">备注说明</text>
+          <textarea class="form-textarea" placeholder="如有特殊需求请在此说明" value="{{formData.remark}}" bindinput="onInputChange" data-field="remark" />
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="price-info">
+      <text class="price-label">预约价</text>
+      <text class="price-value">¥{{service.price}}</text>
+    </view>
+    <view class="action-buttons">
+      <button class="btn-consult" bindtap="onConsult">咨询商家</button>
+      <button class="btn-book" bindtap="onBookAppointment">立即预约</button>
+    </view>
+  </view>
+
+  <view class="booking-modal" wx:if="{{showBookingModal}}">
+    <view class="modal-mask" bindtap="closeBookingModal"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text>确认预约信息</text>
+        <text class="close-btn" bindtap="closeBookingModal">×</text>
+      </view>
+      <view class="modal-body">
+        <view class="booking-summary">
+          <view class="summary-item">
+            <text class="summary-label">服务项目</text>
+            <text class="summary-value">{{service.name}}</text>
+          </view>
+          <view class="summary-item">
+            <text class="summary-label">预约时间</text>
+            <text class="summary-value">{{selectedSlot.date}} {{selectedSlot.time}}</text>
+          </view>
+          <view class="summary-item">
+            <text class="summary-label">联系人</text>
+            <text class="summary-value">{{formData.userName}}</text>
+          </view>
+          <view class="summary-item">
+            <text class="summary-label">联系电话</text>
+            <text class="summary-value">{{formData.userPhone}}</text>
+          </view>
+          <view class="summary-item">
+            <text class="summary-label">服务地址</text>
+            <text class="summary-value">{{formData.address}}</text>
+          </view>
+          <view class="summary-item" wx:if="{{formData.remark}}">
+            <text class="summary-label">备注</text>
+            <text class="summary-value">{{formData.remark}}</text>
+          </view>
+          <view class="summary-item total">
+            <text class="summary-label">预约费用</text>
+            <text class="summary-value price">¥{{service.price}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <button class="btn-cancel" bindtap="closeBookingModal">取消</button>
+        <button class="btn-confirm" bindtap="confirmBooking" loading="{{isBooking}}">确认预约</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="result-modal" wx:if="{{showResultModal}}">
+    <view class="modal-mask"></view>
+    <view class="modal-content result">
+      <view class="result-icon {{resultType}}">
+        <text wx:if="{{resultType === 'success'}}">✓</text>
+        <text wx:if="{{resultType === 'fail'}}">×</text>
+      </view>
+      <text class="result-title">{{resultTitle}}</text>
+      <text class="result-message">{{resultMessage}}</text>
+      <view class="result-info" wx:if="{{bookingId}}">
+        <text>预约单号：{{bookingId}}</text>
+      </view>
+      <view class="result-actions">
+        <button class="btn-primary" bindtap="viewBookingDetail" wx:if="{{resultType === 'success'}}">查看预约</button>
+        <button class="btn-default" bindtap="closeResultModal">返回</button>
+      </view>
+    </view>
+  </view>
+</view>

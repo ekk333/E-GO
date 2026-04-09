@@ -1,0 +1,85 @@
+<view class="container">
+  <view class="filter-bar">
+    <view class="filter-tabs">
+      <view
+        class="filter-tab {{activeType === item.id ? 'active' : ''}}"
+        wx:for="{{typeTabs}}"
+        wx:key="id"
+        bindtap="switchType"
+        data-id="{{item.id}}"
+      >
+        {{item.name}}
+      </view>
+    </view>
+  </view>
+
+  <view class="date-tabs">
+    <view
+      class="date-tab {{activeDateRange === item.id ? 'active' : ''}}"
+      wx:for="{{dateRangeTabs}}"
+      wx:key="id"
+      bindtap="switchDateRange"
+      data-id="{{item.id}}"
+    >
+      {{item.name}}
+    </view>
+  </view>
+
+  <view class="stat-summary">
+    <view class="stat-item">
+      <text class="stat-label">收入</text>
+      <text class="stat-value income">+¥{{statData.totalIncome}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">支出</text>
+      <text class="stat-value expense">-¥{{statData.totalExpense}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">净额</text>
+      <text class="stat-value {{statData.netProfit >= 0 ? 'income' : 'expense'}}">¥{{statData.netProfit}}</text>
+    </view>
+  </view>
+
+  <view class="export-bar">
+    <view class="export-btn" bindtap="exportData">导出明细</view>
+  </view>
+
+  <view class="transaction-list">
+    <view
+      class="transaction-item {{item.type}}"
+      wx:for="{{filteredTransactions}}"
+      wx:key="id"
+      bindtap="goToOrderDetail"
+      data-orderno="{{item.orderNo}}"
+    >
+      <view class="item-icon">
+        <text wx:if="{{item.type === 'income'}}">💰</text>
+        <text wx:else>💸</text>
+      </view>
+      <view class="item-info">
+        <view class="item-header">
+          <text class="item-title">{{item.title}}</text>
+          <text class="item-amount {{item.type === 'income' ? 'income' : 'expense'}}">{{item.amount > 0 ? '+' : ''}}{{item.amount}}</text>
+        </view>
+        <view class="item-meta">
+          <text class="item-time">{{item.time}}</text>
+          <text class="item-status {{item.status}}">{{item.status === 'completed' ? '已完成' : '处理中'}}</text>
+        </view>
+        <view class="item-detail" wx:if="{{item.type === 'income'}}">
+          <text>平台扣点: ¥{{item.fee}}</text>
+          <text>团长佣金: ¥{{item.commission}}</text>
+          <text>实际收入: ¥{{item.actualAmount}}</text>
+        </view>
+        <view class="item-detail" wx:if="{{item.type === 'withdraw'}}">
+          <text>手续费: ¥{{item.fee}}</text>
+          <text>实际到账: ¥{{item.actualAmount}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{filteredTransactions.length === 0}}">
+      <text class="empty-icon">📊</text>
+      <text class="empty-text">暂无交易记录</text>
+    </view>
+  </view>
+</view>

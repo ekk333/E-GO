@@ -1,0 +1,136 @@
+<view class="container">
+  <view class="header-bar">
+    <text class="header-title">商品数据分析</text>
+    <view class="header-actions">
+      <view class="action-btn" bindtap="goToDashboard">数据看板</view>
+      <view class="action-btn" bindtap="goToUserAnalysis">用户分析</view>
+    </view>
+  </view>
+
+  <view class="date-filter">
+    <view
+      class="filter-btn {{dateRange === 'today' ? 'active' : ''}}"
+      bindtap="switchDateRange"
+      data-range="today"
+    >今日</view>
+    <view
+      class="filter-btn {{dateRange === 'week' ? 'active' : ''}}"
+      bindtap="switchDateRange"
+      data-range="week"
+    >近7天</view>
+    <view
+      class="filter-btn {{dateRange === 'month' ? 'active' : ''}}"
+      bindtap="switchDateRange"
+      data-range="month"
+    >近30天</view>
+  </view>
+
+  <view class="overview-card">
+    <view class="overview-item">
+      <view class="overview-value">{{overview.totalSales}}</view>
+      <view class="overview-label">总销量</view>
+    </view>
+    <view class="overview-item">
+      <view class="overview-value">{{overview.totalViews}}</view>
+      <view class="overview-label">浏览量</view>
+    </view>
+    <view class="overview-item">
+      <view class="overview-value">{{overview.addCartRate}}%</view>
+      <view class="overview-label">加购率</view>
+    </view>
+    <view class="overview-item">
+      <view class="overview-value">¥{{overview.avgPrice}}</view>
+      <view class="overview-label">均价</view>
+    </view>
+  </view>
+
+  <view class="tab-bar">
+    <view
+      class="tab-item {{activeTab === item.id ? 'active' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="id"
+      bindtap="switchTab"
+      data-id="{{item.id}}"
+    >
+      {{item.name}}
+    </view>
+  </view>
+
+  <scroll-view class="list-scroll" scroll-y>
+    <view class="product-list" wx:if="{{activeTab === 'ranking'}}">
+      <view class="list-header">
+        <text class="col-rank">排名</text>
+        <text class="col-name">商品</text>
+        <text class="col-sales">销量</text>
+        <text class="col-views">浏览</text>
+      </view>
+      <view class="list-item" wx:for="{{rankingList}}" wx:key="id">
+        <view class="col-rank">
+          <view class="rank-badge {{item.rank <= 3 ? 'top' : ''}}">{{item.rank}}</view>
+        </view>
+        <view class="col-name">
+          <text class="product-name">{{item.name}}</text>
+          <text class="product-price">¥{{item.price}}</text>
+        </view>
+        <text class="col-sales">{{item.sales}}</text>
+        <text class="col-views">{{item.views}}</text>
+      </view>
+    </view>
+
+    <view class="product-list" wx:if="{{activeTab === 'hot'}}">
+      <view class="hot-badge">🔥 热销</view>
+      <view class="list-item hot" wx:for="{{hotList}}" wx:key="id">
+        <view class="item-left">
+          <text class="product-name">{{item.name}}</text>
+          <view class="product-tags">
+            <text class="tag">销量 {{item.sales}}</text>
+            <text class="tag growth">增长 {{item.growth}}%</text>
+          </view>
+        </view>
+        <view class="item-right">
+          <text class="sales-value">{{item.sales}}</text>
+          <text class="sales-label">销量</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="product-list" wx:if="{{activeTab === 'slow'}}">
+      <view class="slow-badge">📉 滞销预警</view>
+      <view class="list-item slow" wx:for="{{slowList}}" wx:key="id">
+        <view class="item-left">
+          <text class="product-name">{{item.name}}</text>
+          <view class="product-tags">
+            <text class="tag">销量 {{item.sales}}</text>
+            <text class="tag warning">浏览 {{item.views}}</text>
+          </view>
+        </view>
+        <view class="item-right">
+          <text class="sales-value">{{item.sales}}</text>
+          <text class="sales-label">销量</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="product-list" wx:if="{{activeTab === 'promotion'}}">
+      <view class="promotion-badge">📣 推广热销</view>
+      <view class="list-item promotion" wx:for="{{promotionList}}" wx:key="id">
+        <view class="item-left">
+          <text class="product-name">{{item.name}}</text>
+          <view class="product-tags">
+            <text class="tag promotion">{{item.promotionType}}</text>
+            <text class="tag">推广订单 {{item.promotionOrders}}</text>
+          </view>
+        </view>
+        <view class="item-right">
+          <text class="sales-value">{{item.sales}}</text>
+          <text class="sales-label">总销量</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{(activeTab === 'ranking' && rankingList.length === 0) || (activeTab === 'hot' && hotList.length === 0)}}">
+      <text class="empty-icon">📊</text>
+      <text class="empty-text">暂无数据</text>
+    </view>
+  </scroll-view>
+</view>

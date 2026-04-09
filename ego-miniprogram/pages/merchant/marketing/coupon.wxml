@@ -1,0 +1,339 @@
+<view class="container">
+  <view class="filter-bar">
+    <view class="filter-tabs">
+      <view
+        class="filter-tab {{activeFilter === item.id ? 'active' : ''}}"
+        wx:for="{{filterTabs}}"
+        wx:key="id"
+        bindtap="switchFilter"
+        data-id="{{item.id}}"
+      >
+        {{item.name}}
+      </view>
+    </view>
+    <view class="create-btn" bindtap="showCreateModal">+ 创建优惠券</view>
+  </view>
+
+  <view class="coupon-list">
+    <view
+      class="coupon-card"
+      wx:for="{{filteredCoupons}}"
+      wx:key="id"
+      bindtap="showCouponDetail"
+      data-id="{{item.id}}"
+    >
+      <view class="card-left">
+        <view class="coupon-value">
+          <text class="currency">¥</text>
+          <text class="amount">{{item.denomination}}</text>
+        </view>
+        <view class="coupon-condition">
+          <text wx:if="{{item.minAmount > 0}}">满{{item.minAmount}}可用</text>
+          <text wx:else>无门槛</text>
+        </view>
+      </view>
+
+      <view class="card-right">
+        <view class="coupon-header">
+          <text class="coupon-name">{{item.name}}</text>
+          <view class="coupon-status {{item.status}}">
+            <text wx:if="{{item.status === 'active'}}">进行中</text>
+            <text wx:elif="{{item.status === 'upcoming'}}">未开始</text>
+            <text wx:else>已过期</text>
+          </view>
+        </view>
+
+        <view class="coupon-info">
+          <text class="info-text">已发放 {{item.totalCount}} 张</text>
+          <text class="info-text">已使用 {{item.usedCount}} 张</text>
+        </view>
+
+        <view class="coupon-progress">
+          <view class="progress-bar">
+            <view class="progress-fill" style="width: {{item.useRate}}%"></view>
+          </view>
+          <text class="use-rate">{{item.useRate}}%</text>
+        </view>
+
+        <view class="coupon-time">
+          <text>{{item.startTime}} 至 {{item.endTime}}</text>
+        </view>
+      </view>
+
+      <view class="card-actions" catchtap="noop">
+        <view class="action-btn danger" bindtap="deleteCoupon" data-id="{{item.id}}">删除</view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{filteredCoupons.length === 0}}">
+      <text class="empty-icon">🎫</text>
+      <text class="empty-text">暂无优惠券</text>
+      <view class="create-tip" bindtap="showCreateModal">点击创建第一个优惠券</view>
+    </view>
+  </view>
+</view>
+
+<view class="detail-modal {{showDetailModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeDetailModal"></view>
+  <view class="modal-content" wx:if="{{currentCoupon}}">
+    <view class="modal-header">
+      <text class="modal-title">优惠券详情</text>
+      <text class="modal-close" bindtap="closeDetailModal">×</text>
+    </view>
+    <scroll-view class="modal-body" scroll-y>
+      <view class="detail-coupon-header">
+        <view class="detail-coupon-value">
+          <text class="currency">¥</text>
+          <text class="amount">{{currentCoupon.denomination}}</text>
+        </view>
+        <view class="detail-coupon-name">{{currentCoupon.name}}</view>
+        <view class="detail-coupon-condition">
+          <text wx:if="{{currentCoupon.minAmount > 0}}">满{{currentCoupon.minAmount}}元可用</text>
+          <text wx:else>无门槛使用</text>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <view class="detail-title">发放设置</view>
+        <view class="detail-row">
+          <text class="detail-label">发放方式</text>
+          <text class="detail-value">{{currentCoupon.autoGrantDesc}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">发放数量</text>
+          <text class="detail-value">{{currentCoupon.totalCount}} 张</text>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <view class="detail-title">使用数据</view>
+        <view class="data-grid">
+          <view class="data-item">
+            <text class="data-value">{{currentCoupon.totalCount}}</text>
+            <text class="data-label">总数量</text>
+          </view>
+          <view class="data-item">
+            <text class="data-value">{{currentCoupon.receivedCount}}</text>
+            <text class="data-label">已领取</text>
+          </view>
+          <view class="data-item">
+            <text class="data-value">{{currentCoupon.usedCount}}</text>
+            <text class="data-label">已使用</text>
+          </view>
+          <view class="data-item">
+            <text class="data-value">{{currentCoupon.remainCount}}</text>
+            <text class="data-label">剩余</text>
+          </view>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">使用率</text>
+          <text class="detail-value highlight">{{currentCoupon.useRate}}%</text>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <view class="detail-title">有效期</view>
+        <view class="detail-row">
+          <text class="detail-label">开始时间</text>
+          <text class="detail-value">{{currentCoupon.startTime}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">结束时间</text>
+          <text class="detail-value">{{currentCoupon.endTime}}</text>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="modal-footer">
+      <view class="action-btn primary" bindtap="showGrantModal">发放给用户</view>
+      <view class="action-btn danger" bindtap="cancelUnusedCoupon" data-id="{{currentCoupon.id}}">作废</view>
+    </view>
+  </view>
+</view>
+
+<view class="create-modal {{showCreateModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeCreateModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">创建优惠券</text>
+      <text class="modal-close" bindtap="closeCreateModal">×</text>
+    </view>
+    <scroll-view class="modal-body" scroll-y>
+      <view class="form-section">
+        <view class="form-title">基本信息</view>
+        <view class="form-row">
+          <view class="form-group full">
+            <text class="form-label">优惠券名称</text>
+            <input
+              class="form-input"
+              type="text"
+              placeholder="如：新人专享券"
+              value="{{createForm.name}}"
+              data-field="name"
+              bindinput="onFormInput"
+            />
+          </view>
+        </view>
+        <view class="form-row">
+          <view class="form-group full">
+            <text class="form-label">优惠类型</text>
+            <view class="type-selector">
+              <view
+                class="type-option {{createForm.type === 'reduce' ? 'active' : ''}}"
+                bindtap="onFormSelect"
+                data-field="type"
+                data-value="reduce"
+              >
+                满减券
+              </view>
+              <view
+                class="type-option {{createForm.type === 'fixed' ? 'active' : ''}}"
+                bindtap="onFormSelect"
+                data-field="type"
+                data-value="fixed"
+              >
+                无门槛券
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="form-section">
+        <view class="form-title">优惠设置</view>
+        <view class="form-row">
+          <view class="form-group">
+            <text class="form-label">面额</text>
+            <input
+              class="form-input"
+              type="digit"
+              placeholder="优惠金额"
+              value="{{createForm.denomination}}"
+              data-field="denomination"
+              bindinput="onFormInput"
+            />
+          </view>
+          <view class="form-group" wx:if="{{createForm.type === 'reduce'}}">
+            <text class="form-label">使用门槛</text>
+            <input
+              class="form-input"
+              type="digit"
+              placeholder="满X元可用"
+              value="{{createForm.minAmount}}"
+              data-field="minAmount"
+              bindinput="onFormInput"
+            />
+          </view>
+        </view>
+      </view>
+
+      <view class="form-section">
+        <view class="form-title">发放设置</view>
+        <view class="form-row">
+          <view class="form-group">
+            <text class="form-label">发放数量</text>
+            <input
+              class="form-input"
+              type="number"
+              placeholder="数量"
+              value="{{createForm.totalCount}}"
+              data-field="totalCount"
+              bindinput="onFormInput"
+            />
+          </view>
+          <view class="form-group">
+            <text class="form-label">自动发放</text>
+            <view class="auto-grant-selector">
+              <view
+                class="grant-option {{createForm.autoGrant === 'newUser' ? 'active' : ''}}"
+                bindtap="onFormSelect"
+                data-field="autoGrant"
+                data-value="newUser"
+              >
+                新人券
+              </view>
+              <view
+                class="grant-option {{createForm.autoGrant === 'consume' ? 'active' : ''}}"
+                bindtap="onFormSelect"
+                data-field="autoGrant"
+                data-value="consume"
+              >
+                消费满赠
+              </view>
+              <view
+                class="grant-option {{createForm.autoGrant === 'none' ? 'active' : ''}}"
+                bindtap="onFormSelect"
+                data-field="autoGrant"
+                data-value="none"
+              >
+                手动
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="form-section">
+        <view class="form-title">有效期</view>
+        <view class="form-row">
+          <view class="form-group">
+            <text class="form-label">开始日期</text>
+            <input
+              class="form-input"
+              type="text"
+              placeholder="如：2026-04-05"
+              value="{{createForm.startTime}}"
+              data-field="startTime"
+              bindinput="onFormInput"
+            />
+          </view>
+          <view class="form-group">
+            <text class="form-label">结束日期</text>
+            <input
+              class="form-input"
+              type="text"
+              placeholder="如：2026-05-05"
+              value="{{createForm.endTime}}"
+              data-field="endTime"
+              bindinput="onFormInput"
+            />
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="modal-footer">
+      <view class="submit-btn" bindtap="createCoupon">创建优惠券</view>
+    </view>
+  </view>
+</view>
+
+<view class="grant-modal {{grantModalVisible ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeGrantModal"></view>
+  <view class="modal-content small">
+    <view class="modal-header">
+      <text class="modal-title">发放优惠券</text>
+      <text class="modal-close" bindtap="closeGrantModal">×</text>
+    </view>
+    <scroll-view class="modal-body" scroll-y>
+      <view class="grant-info" wx:if="{{currentCoupon}}">
+        <text class="grant-coupon-name">{{currentCoupon.name}}</text>
+        <text class="grant-coupon-value">¥{{currentCoupon.denomination}}</text>
+      </view>
+      <view class="user-select">
+        <view class="select-title">选择用户</view>
+        <view
+          class="user-option {{grantForm.userId === item.id ? 'selected' : ''}}"
+          wx:for="{{users}}"
+          wx:key="id"
+          bindtap="selectUser"
+          data-id="{{item.id}}"
+        >
+          <text class="user-name">{{item.name}}</text>
+          <text class="user-phone">{{item.phone}}</text>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="modal-footer">
+      <view class="submit-btn" bindtap="grantCoupon">确认发放</view>
+    </view>
+  </view>
+</view>

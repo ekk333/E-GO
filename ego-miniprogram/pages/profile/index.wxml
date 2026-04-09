@@ -1,0 +1,181 @@
+<view class="profile">
+  <view class="profile-header">
+    <view class="user-info">
+      <view class="avatar-wrapper">
+        <view class="avatar-placeholder" style="background-color: {{userInfo.avatarColor || '#FFB6C1'}}">
+          <text class="avatar-text">{{userInfo.nickname ? userInfo.nickname[0] : '?'}}</text>
+        </view>
+        <view class="level-badge" wx:if="{{userInfo.isLeader}}">团长</view>
+        <view class="level-badge normal" wx:else>普通</view>
+      </view>
+      <view class="user-detail">
+        <view class="user-name-row">
+          <text class="user-name">{{userInfo.nickname || '微信用户'}}</text>
+        </view>
+        <text class="user-phone" wx:if="{{userInfo.phone}}">{{userInfo.phone}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="leader-center-card" wx:if="{{userInfo.isLeader}}" bindtap="goToLeaderCenter">
+    <view class="card-header">
+      <view class="header-left">
+        <text class="card-icon">🏆</text>
+        <text class="card-title">团长专属中心</text>
+      </view>
+      <text class="card-arrow">进入 ›</text>
+    </view>
+    <view class="leader-quick-stats">
+      <view class="quick-stat">
+        <text class="stat-value">¥{{commission.available}}</text>
+        <text class="stat-label">可提现</text>
+      </view>
+      <view class="quick-stat">
+        <text class="stat-value">{{teamStats.totalMembers || 0}}</text>
+        <text class="stat-label">团队成员</text>
+      </view>
+      <view class="quick-stat">
+        <text class="stat-value">{{teamStats.teamOrders || 0}}</text>
+        <text class="stat-label">团队订单</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="account-card promotion-card" wx:else>
+    <view class="card-header">
+      <text class="card-title">📈 团长晋升进度</text>
+      <text class="card-more" bindtap="goToPromotion">晋升规则 ›</text>
+    </view>
+    <view class="promotion-progress">
+      <view class="progress-info">
+        <text class="progress-text">当前成功开团 {{promotion.currentGroups}}/{{promotion.requiredGroups}}</text>
+        <text class="progress-hint">再完成{{promotion.remainingGroups}}个即可晋升为团长</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{promotion.progress}}%"></view>
+      </view>
+    </view>
+    <view class="promotion-rules">
+      <text>晋升规则：成功开团数量达到{{promotion.requiredGroups}}个以上即可自动晋升为团长</text>
+    </view>
+  </view>
+
+  <view class="fund-section" wx:if="{{!userInfo.isLeader}}">
+    <view class="fund-card points-card" bindtap="goToPoints">
+      <view class="card-bg-gradient"></view>
+      <view class="card-content">
+        <view class="card-icon-wrapper">
+          <text class="card-icon">💎</text>
+        </view>
+        <view class="card-info">
+          <text class="card-value">{{points.balance}}</text>
+          <text class="card-label">积分余额</text>
+        </view>
+        <view class="card-arrow">›</view>
+      </view>
+      <view class="card-tips">
+        <text class="tips-text">每日签到赚积分 ›</text>
+      </view>
+    </view>
+    <view class="fund-divider"></view>
+    <view class="fund-card coupons-card" bindtap="goToCoupons">
+      <view class="card-bg-gradient-coupon"></view>
+      <view class="card-content">
+        <view class="card-icon-wrapper">
+          <text class="card-icon">🎫</text>
+        </view>
+        <view class="card-info">
+          <text class="card-value">{{coupons.count}}</text>
+          <text class="card-label">优惠券</text>
+        </view>
+        <view class="card-arrow">›</view>
+      </view>
+      <view class="card-tips">
+        <text class="tips-text">查看可用优惠券 ›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="quick-entries">
+    <view class="entries-header">
+      <text class="entries-title">常用功能</text>
+    </view>
+    <view class="entries-grid">
+      <view class="entry-item" bindtap="goToMyShare">
+        <text class="entry-icon">📤</text>
+        <text class="entry-text">我的分享</text>
+      </view>
+      <view class="entry-item" bindtap="goToStoreEntry">
+        <text class="entry-icon">🏪</text>
+        <text class="entry-text">商家入口</text>
+      </view>
+      <view class="entry-item" bindtap="goToAddress">
+        <text class="entry-icon">📍</text>
+        <text class="entry-text">收货地址</text>
+      </view>
+      <view class="entry-item" bindtap="goToCustomerService">
+        <text class="entry-icon">💬</text>
+        <text class="entry-text">客服中心</text>
+      </view>
+      <view class="entry-item" bindtap="goToHelp">
+        <text class="entry-icon">❓</text>
+        <text class="entry-text">帮助中心</text>
+      </view>
+      <view class="entry-item" bindtap="goToLeaderCenter" wx:if="{{userInfo.isLeader}}">
+        <text class="entry-icon">🏆</text>
+        <text class="entry-text">团长中心</text>
+      </view>
+      <view class="entry-item" bindtap="goToPromotion" wx:if="{{!userInfo.isLeader}}">
+        <text class="entry-icon">⭐</text>
+        <text class="entry-text">团长晋升</text>
+      </view>
+      <view class="entry-item" bindtap="goToCommission" wx:if="{{userInfo.isLeader}}">
+        <text class="entry-icon">💰</text>
+        <text class="entry-text">佣金中心</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="share-data" wx:if="{{userInfo.isLeader}}">
+    <view class="section-header">
+      <text class="section-title">📊 分享数据</text>
+      <text class="section-more" bindtap="goToShareDetail">查看详情 ›</text>
+    </view>
+    <view class="share-stats">
+      <view class="stat-item">
+        <text class="stat-value">{{shareData.shareCount}}</text>
+        <text class="stat-label">分享次数</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{shareData.orderCount}}</text>
+        <text class="stat-label">带来的订单</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">¥{{shareData.pendingReward}}</text>
+        <text class="stat-label">未到账奖励</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="recommendations">
+    <view class="section-header">
+      <text class="section-title">🌟 为你推荐</text>
+    </view>
+    <scroll-view scroll-x class="recommend-scroll">
+      <view class="recommend-list">
+        <view class="recommend-item" wx:for="{{recommendations}}" wx:key="id" bindtap="viewProduct" data-id="{{item.id}}">
+          <view class="recommend-image-placeholder" style="background-color: {{item.color}}">
+            <text class="recommend-placeholder-text">{{item.name[0]}}</text>
+          </view>
+          <view class="recommend-name">{{item.name}}</view>
+          <view class="recommend-price">¥{{item.price}}</view>
+          <view class="recommend-tag" wx:if="{{item.isHighCommission}}">高佣金</view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="logout-section">
+    <button class="logout-btn" bindtap="logout">退出登录</button>
+  </view>
+</view>

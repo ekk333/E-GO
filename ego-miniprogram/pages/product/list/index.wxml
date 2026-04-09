@@ -1,0 +1,133 @@
+<view class="product-list-page">
+  <view class="search-section">
+    <view class="search-bar">
+      <view class="search-input-wrapper">
+        <text class="search-icon">🔍</text>
+        <input
+          class="search-input"
+          type="text"
+          placeholder="搜索商品"
+          value="{{searchKey}}"
+          bindinput="onSearchInput"
+          bindconfirm="onSearchConfirm"
+          bindfocus="onSearchFocus"
+          confirm-type="search"
+        />
+        <view class="clear-icon" wx:if="{{searchKey}}" bindtap="onClearInput">
+          <text>✕</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="suggestion-panel" wx:if="{{showSuggestion && suggestions.length > 0}}">
+      <view class="suggestion-list">
+        <view 
+          class="suggestion-item"
+          wx:for="{{suggestions}}"
+          wx:key="id"
+          bindtap="onSuggestionTap"
+          data-id="{{item.id}}"
+          data-name="{{item.name}}"
+        >
+          <view class="suggestion-image" style="background-color: {{item.color}}">
+            <text class="suggestion-initial">{{item.name[0]}}</text>
+          </view>
+          <view class="suggestion-info">
+            <text class="suggestion-name">{{item.name}}</text>
+            <text class="suggestion-price">¥{{item.price}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="product-display" wx:if="{{selectedProduct}}">
+    <view class="product-detail-card">
+      <view class="product-image-large" style="background-color: {{selectedProduct.color}}">
+        <text class="product-initial-large">{{selectedProduct.name[0]}}</text>
+      </view>
+      <view class="product-detail-info">
+        <text class="product-detail-name">{{selectedProduct.name}}</text>
+        <text class="product-detail-price">¥{{selectedProduct.price}}</text>
+        <view class="product-tags" wx:if="{{selectedProduct.isHighCommission}}">
+          <text class="tag">高佣金</text>
+        </view>
+        <view class="product-description">
+          <text class="desc-text">商品详情内容...</text>
+        </view>
+        <button class="add-cart-btn" bindtap="onAddToCart">加入购物车</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="filter-bar" wx:if="{{products.length > 0 && !selectedProduct}}">
+    <view class="filter-left">
+      <text class="result-count">共{{totalCount}}个商品</text>
+    </view>
+    <view class="filter-right">
+      <view 
+        class="filter-btn {{sortType === 'default' ? 'active' : ''}}"
+        bindtap="onSortChange"
+        data-type="default"
+      >
+        <text>综合</text>
+      </view>
+      <view 
+        class="filter-btn {{sortType === 'sales' ? 'active' : ''}}"
+        bindtap="onSortChange"
+        data-type="sales"
+      >
+        <text>销量</text>
+      </view>
+      <view 
+        class="filter-btn {{sortType === 'price' ? 'active' : ''}}"
+        bindtap="onSortChange"
+        data-type="price"
+      >
+        <text>价格</text>
+        <text class="price-arrow {{priceOrder === 'asc' ? 'asc' : 'desc'}}">↓</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="product-list" wx:if="{{products.length > 0 && !selectedProduct}}">
+    <view 
+      class="product-item"
+      wx:for="{{products}}"
+      wx:key="id"
+      bindtap="onSuggestionTap"
+      data-id="{{item.id}}"
+      data-name="{{item.name}}"
+    >
+      <view class="product-image-placeholder" style="background-color: {{item.color || '#f0f0f0'}}">
+        <text class="placeholder-text">{{item.name[0]}}</text>
+      </view>
+      <view class="product-info">
+        <text class="product-name">{{item.name}}</text>
+        <text class="product-price">¥{{item.price}}</text>
+        <view class="product-tags" wx:if="{{item.isHighCommission}}">
+          <text class="tag">高佣金</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:if="{{products.length === 0 && !loading && hasSearched && !showSuggestion && !selectedProduct}}">
+    <text class="empty-icon">🔍</text>
+    <text class="empty-text">未找到相关商品</text>
+    <text class="empty-hint">试试其他关键词</text>
+  </view>
+
+  <view class="loading-state" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <view class="no-more" wx:if="{{!hasMore && products.length > 0 && !loading && !selectedProduct}}">
+    <text>没有更多了</text>
+  </view>
+
+  <view class="init-state" wx:if="{{!searchKey && products.length === 0 && !loading && !hasSearched && !selectedProduct}}">
+    <text class="init-icon">🔍</text>
+    <text class="init-text">输入关键词搜索商品</text>
+  </view>
+</view>

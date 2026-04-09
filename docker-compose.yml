@@ -1,0 +1,352 @@
+version: '3.8'
+
+services:
+  nacos:
+    image: nacos/nacos-server:v2.3.0
+    container_name: ego-nacos
+    environment:
+      - MODE=standalone
+      - PREFER_HOST_MODE=hostname
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    volumes:
+      - ./nacos/logs:/home/nacos/logs
+    networks:
+      - ego-network
+
+  mysql:
+    image: mysql:8.0
+    container_name: ego-mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=ego
+      - TZ=Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./mysql/data:/var/lib/mysql
+      - ./doc/sql:/docker-entrypoint-initdb.d
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    networks:
+      - ego-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: ego-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./redis/data:/data
+    networks:
+      - ego-network
+
+  elasticsearch:
+    image: elasticsearch:8.11.0
+    container_name: ego-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - xpack.security.enabled=false
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    volumes:
+      - ./elasticsearch/data:/usr/share/elasticsearch/data
+    networks:
+      - ego-network
+
+  minio:
+    image: minio/minio
+    container_name: ego-minio
+    environment:
+      - MINIO_ROOT_USER=admin
+      - MINIO_ROOT_PASSWORD=admin123456
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - ./minio/data:/data
+    command: server /data --console-address ":9001"
+    networks:
+      - ego-network
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: ego-rabbitmq
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=admin123456
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - ./rabbitmq/data:/var/lib/rabbitmq
+    networks:
+      - ego-network
+
+  ego-gateway:
+    build:
+      context: ./ego-platform/ego-gateway
+      dockerfile: Dockerfile
+    container_name: ego-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - NACOS_SERVER=nacos:8848
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - nacos
+      - redis
+    networks:
+      - ego-network
+
+  ego-auth:
+    build:
+      context: ./ego-platform/ego-auth
+      dockerfile: Dockerfile
+    container_name: ego-auth
+    ports:
+      - "8100:8100"
+    environment:
+      - NACOS_SERVER=nacos:8848
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - nacos
+      - redis
+      - mysql
+    networks:
+      - ego-network
+
+  ego-service-tenant:
+    build:
+      context: ./ego-platform/ego-services/ego-service-tenant
+      dockerfile: Dockerfile
+    container_name: ego-service-tenant
+    ports:
+      - "8201:8201"
+    environment:
+      - NACOS_SERVER=nacos:8848
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - nacos
+      - mysql
+      - redis
+    networks:
+      - ego-network
+
+  ego-service-user:
+    build:
+      context: ./ego-platform/ego-services/ego-service-user
+      dockerfile: Dockerfile
+    container_name: ego-service-user
+    ports:
+      - "8202:8202"
+    environment:
+      - NACOS_SERVER=nacos:8848
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - nacos
+      - mysql
+      - redis
+    networks:
+      - ego-network
+
+  ego-service-product:
+    build:
+      context: ./ego-platform/ego-services/ego-service-product
+      dockerfile: Dockerfile
+    container_name: ego-service-product
+    ports:
+      - "8203:8203"
+    environment:
+      - NACOS_SERVER=nacos:8848
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - ES_NODES=elasticsearch:9200
+    depends_on:
+      - nacos
+      - mysql
+      - redis
+      - elasticsearch
+    networks:
+      - ego-network
+
+  ego-service-order:
+    build:
+      context: ./ego-platform/ego-services/ego-service-order
+      dockerfile: Dockerfile
+    container_name: ego-service-order
+    ports:
+      - "8204:8204"
+    environment:
+      - NACOS_SERVER=nacos:8848
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - nacos
+      - mysql
+      - redis
+    networks:
+      - ego-network
+
+  ego-service-payment:
+    build:
+      context: ./ego-platform/ego-services/ego-service-payment
+      dockerfile: Dockerfile
+    container_name: ego-service-payment
+    ports:
+      - "8205:8205"
+    environment:
+      - NACOS_SERVER=nacos:8848
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - nacos
+      - mysql
+      - redis
+    networks:
+      - ego-network
+
+  ego-service-marketing:
+    build:
+      context: ./ego-platform/ego-services/ego-service-marketing
+      dockerfile: Dockerfile
+    container_name: ego-service-marketing
+    ports:
+      - "8206:8206"
+    environment:
+      - NACOS_SERVER=nacos:8848
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - nacos
+      - mysql
+      - redis
+    networks:
+      - ego-network
+
+  ego-service-finance:
+    build:
+      context: ./ego-platform/ego-services/ego-service-finance
+      dockerfile: Dockerfile
+    container_name: ego-service-finance
+    ports:
+      - "8207:8207"
+    environment:
+      - NACOS_SERVER=nacos:8848
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - nacos
+      - mysql
+      - redis
+    networks:
+      - ego-network
+
+  ego-service-data:
+    build:
+      context: ./ego-platform/ego-services/ego-service-data
+      dockerfile: Dockerfile
+    container_name: ego-service-data
+    ports:
+      - "8208:8208"
+    environment:
+      - NACOS_SERVER=nacos:8848
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - nacos
+      - redis
+    networks:
+      - ego-network
+
+  ego-service-message:
+    build:
+      context: ./ego-platform/ego-services/ego-service-message
+      dockerfile: Dockerfile
+    container_name: ego-service-message
+    ports:
+      - "8209:8209"
+    environment:
+      - NACOS_SERVER=nacos:8848
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - nacos
+      - mysql
+      - redis
+    networks:
+      - ego-network
+
+  ego-service-permission:
+    build:
+      context: ./ego-platform/ego-services/ego-service-permission
+      dockerfile: Dockerfile
+    container_name: ego-service-permission
+    ports:
+      - "8210:8210"
+    environment:
+      - NACOS_SERVER=nacos:8848
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - nacos
+      - mysql
+      - redis
+    networks:
+      - ego-network
+
+  ego-service-promoter:
+    build:
+      context: ./ego-platform/ego-services/ego-service-promoter
+      dockerfile: Dockerfile
+    container_name: ego-service-promoter
+    ports:
+      - "8211:8211"
+    environment:
+      - NACOS_SERVER=nacos:8848
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - nacos
+      - mysql
+      - redis
+    networks:
+      - ego-network
+
+networks:
+  ego-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+  redis-data:
+  elasticsearch-data:
+  minio-data:
+  rabbitmq-data:
+  nacos-logs:

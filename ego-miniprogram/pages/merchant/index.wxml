@@ -1,0 +1,344 @@
+<view class="merchant-center" wx:if="{{isLoggedIn}}">
+  <view class="merchant-header">
+    <view class="merchant-info">
+      <view class="merchant-avatar">
+        <text class="avatar-icon">🏪</text>
+      </view>
+      <view class="merchant-detail">
+        <text class="merchant-name">{{merchantInfo.merchantName}}</text>
+        <view class="merchant-role">
+          <text class="role-tag {{isAdmin ? 'admin' : 'operator'}}">{{isAdmin ? '管理员' : '操作员'}}</text>
+          <text class="login-time">登录于 {{merchantInfo.loginTime}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="logout-btn" bindtap="logout">退出</view>
+  </view>
+
+  <view class="permission-tip" wx:if="{{!isAdmin}}">
+    <text class="tip-icon">ℹ️</text>
+    <text class="tip-text">您是操作员，部分高级功能无权操作</text>
+  </view>
+
+  <scroll-view class="tab-bar" scroll-x enable-flex>
+    <view
+      class="tab-item {{activeTab === item.id ? 'active' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="id"
+      bindtap="switchTab"
+      data-id="{{item.id}}"
+    >
+      <text class="tab-icon">{{item.icon}}</text>
+      <text class="tab-name">{{item.name}}</text>
+    </view>
+  </scroll-view>
+
+  <scroll-view class="content-scroll" scroll-y>
+    <view class="tab-content" wx:if="{{activeTab === 'dashboard'}}">
+      <view class="stats-grid">
+        <view class="stat-card">
+          <text class="stat-value">{{dashboard.todayOrders}}</text>
+          <text class="stat-label">今日订单</text>
+        </view>
+        <view class="stat-card">
+          <text class="stat-value">¥{{dashboard.todaySales}}</text>
+          <text class="stat-label">今日销售额</text>
+        </view>
+        <view class="stat-card">
+          <text class="stat-value">¥{{dashboard.todayCommission}}</text>
+          <text class="stat-label">预估佣金</text>
+        </view>
+        <view class="stat-card warning">
+          <text class="stat-value">{{dashboard.pendingOrders}}</text>
+          <text class="stat-label">待处理订单</text>
+        </view>
+      </view>
+
+      <view class="quick-actions">
+        <view class="action-card" bindtap="goToVerifyList">
+          <view class="action-icon verify">📋</view>
+          <text class="action-name">核销订单</text>
+          <text class="action-badge" wx:if="{{dashboard.pendingVerify > 0}}">{{dashboard.pendingVerify}}</text>
+        </view>
+        <view class="action-card" bindtap="goToAllOrders">
+          <view class="action-icon order">📦</view>
+          <text class="action-name">全部订单</text>
+        </view>
+        <view class="action-card" bindtap="goToAddProduct">
+          <view class="action-icon product">➕</view>
+          <text class="action-name">添加商品</text>
+        </view>
+        <view class="action-card" bindtap="goToAfterSale">
+          <view class="action-icon aftersale">🔧</view>
+          <text class="action-name">售后处理</text>
+          <text class="action-badge" wx:if="{{dashboard.pendingAfterSale > 0}}">{{dashboard.pendingAfterSale}}</text>
+        </view>
+      </view>
+
+      <view class="warning-tips">
+        <view class="tip-item" wx:if="{{dashboard.lowStock > 0}}">
+          <text class="tip-icon">⚠️</text>
+          <text class="tip-text">有 {{dashboard.lowStock}} 个商品库存不足</text>
+        </view>
+        <view class="tip-item" wx:if="{{dashboard.pendingAfterSale > 0}}">
+          <text class="tip-icon">🔔</text>
+          <text class="tip-text">有 {{dashboard.pendingAfterSale}} 个售后待处理</text>
+        </view>
+      </view>
+
+      <view class="recent-section">
+        <view class="section-header">
+          <text class="section-title">待处理订单</text>
+          <text class="section-more" bindtap="goToAllOrders">查看全部 ›</text>
+        </view>
+        <view class="order-list">
+          <view class="order-item" wx:for="{{orderList}}" wx:if="{{item.status === 'pending'}}" wx:key="id" bindtap="goToOrderDetail" data-id="{{item.id}}">
+            <view class="order-info">
+              <text class="order-no">{{item.orderNo}}</text>
+              <text class="order-time">{{item.createTime}}</text>
+            </view>
+            <view class="order-right">
+              <text class="order-amount">¥{{item.amount}}</text>
+              <text class="order-status {{item.status}}">{{item.statusText}}</text>
+            </view>
+          </view>
+          <view class="empty-tip" wx:if="{{dashboard.pendingOrders === 0}}">
+            <text>暂无待处理订单</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="tab-content" wx:if="{{activeTab === 'order'}}">
+      <view class="order-quick-actions">
+        <view class="quick-action-btn" bindtap="goToAllOrders">
+          <text class="btn-icon">📋</text>
+          <text class="btn-text">订单列表</text>
+        </view>
+        <view class="quick-action-btn" bindtap="goToVerify">
+          <text class="btn-icon">📱</text>
+          <text class="btn-text">扫码核销</text>
+        </view>
+        <view class="quick-action-btn" bindtap="goToVerifyLogs">
+          <text class="btn-icon">📝</text>
+          <text class="btn-text">核销日志</text>
+        </view>
+        <view class="quick-action-btn" bindtap="goToExport">
+          <text class="btn-icon">📤</text>
+          <text class="btn-text">订单导出</text>
+        </view>
+        <view class="quick-action-btn" bindtap="goToAfterSale">
+          <text class="btn-icon">🔧</text>
+          <text class="btn-text">售后管理</text>
+        </view>
+      </view>
+
+      <view class="order-list-full">
+        <view class="order-card" wx:for="{{orderList}}" wx:key="id" bindtap="goToOrderDetail" data-id="{{item.id}}">
+          <view class="card-header">
+            <text class="order-no">{{item.orderNo}}</text>
+            <text class="order-status {{item.status}}">{{item.statusText}}</text>
+          </view>
+          <view class="card-body">
+            <text class="customer-name">{{item.customerName}}</text>
+            <text class="product-count">共{{item.productCount}}件商品</text>
+          </view>
+          <view class="card-footer">
+            <text class="order-time">{{item.createTime}}</text>
+            <text class="order-amount">¥{{item.amount}}</text>
+          </view>
+          <view class="card-actions">
+            <view class="action-btn primary" wx:if="{{item.status === 'pending'}}" bindtap="showVerifyOrder" data-id="{{item.id}}" catchtap="noop">核销</view>
+          </view>
+        </view>
+      </view>
+      <view class="empty-state" wx:if="{{orderList.length === 0}}">
+        <text>暂无订单</text>
+      </view>
+    </view>
+
+    <view class="tab-content" wx:if="{{activeTab === 'product'}}">
+      <view class="product-quick-actions">
+        <view class="quick-action-btn" bindtap="goToAllProducts">
+          <text class="btn-icon">📋</text>
+          <text class="btn-text">商品列表</text>
+        </view>
+        <view class="quick-action-btn" bindtap="goToAddProduct">
+          <text class="btn-icon">➕</text>
+          <text class="btn-text">发布商品</text>
+        </view>
+        <view class="quick-action-btn" bindtap="goToReviews">
+          <text class="btn-icon">⭐</text>
+          <text class="btn-text">评价管理</text>
+        </view>
+        <view class="quick-action-btn" bindtap="goToCategories">
+          <text class="btn-icon">📁</text>
+          <text class="btn-text">分类管理</text>
+        </view>
+      </view>
+
+      <view class="product-list-full">
+        <view class="product-card" wx:for="{{productList}}" wx:key="id" bindtap="goToEditProduct" data-id="{{item.id}}">
+          <image src="{{item.image}}" class="product-image" mode="aspectFill" />
+          <view class="product-info">
+            <text class="product-name">{{item.name}}</text>
+            <view class="product-meta">
+              <text class="product-price">¥{{item.price}}</text>
+              <text class="product-stock {{item.stock < 10 ? 'low' : ''}}">库存: {{item.stock}}</text>
+            </view>
+            <view class="product-stats">
+              <text class="product-sales">销量: {{item.sales}}</text>
+              <text class="product-status {{item.status}}">{{item.status === 'onsale' ? '上架' : '下架'}}</text>
+            </view>
+          </view>
+          <view class="product-actions">
+            <view class="action-btn {{item.status === 'onsale' ? 'warning' : 'success'}}" bindtap="toggleProductStatus" data-id="{{item.id}}">
+              {{item.status === 'onsale' ? '下架' : '上架'}}
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="empty-state" wx:if="{{productList.length === 0}}">
+        <text>暂无商品</text>
+      </view>
+    </view>
+
+    <view class="tab-content" wx:if="{{activeTab === 'finance'}}">
+      <view class="finance-quick-actions">
+        <view class="quick-action-btn" bindtap="goToFinance">
+          <text class="btn-icon">💰</text>
+          <text class="btn-text">资金概况</text>
+        </view>
+        <view class="quick-action-btn" bindtap="goToWithdraw">
+          <text class="btn-icon">💸</text>
+          <text class="btn-text">提现</text>
+        </view>
+        <view class="quick-action-btn" bindtap="goToFinanceDetail">
+          <text class="btn-icon">📋</text>
+          <text class="btn-text">财务明细</text>
+        </view>
+        <view class="quick-action-btn" bindtap="goToFinanceReport">
+          <text class="btn-icon">📊</text>
+          <text class="btn-text">财务报表</text>
+        </view>
+      </view>
+
+      <view class="finance-tip" wx:if="{{!hasPermission('finance')}}">
+        <text>⚠️ 您没有财务查看权限，如需开通请联系管理员</text>
+      </view>
+    </view>
+
+    <view class="tab-content" wx:if="{{activeTab === 'data'}}">
+      <view class="data-quick-actions">
+        <view class="quick-action-btn" bindtap="goToDataDashboard">
+          <text class="btn-icon">📊</text>
+          <text class="btn-text">经营看板</text>
+        </view>
+        <view class="quick-action-btn" bindtap="goToDataProduct">
+          <text class="btn-icon">📦</text>
+          <text class="btn-text">商品分析</text>
+        </view>
+        <view class="quick-action-btn" bindtap="goToDataUser">
+          <text class="btn-icon">👥</text>
+          <text class="btn-text">用户分析</text>
+        </view>
+      </view>
+      <view class="data-tip">
+        <text>📢 数据每30分钟更新一次，实时反映店铺经营状况</text>
+      </view>
+    </view>
+
+    <view class="tab-content" wx:if="{{activeTab === 'store'}}">
+      <view class="store-card" bindtap="goToStoreSettings">
+        <view class="store-icon">🏪</view>
+        <view class="store-info">
+          <text class="store-title">店铺设置</text>
+          <text class="store-desc">店铺信息、营业时间、联系方式</text>
+        </view>
+        <text class="store-arrow">›</text>
+      </view>
+      <view class="store-card" bindtap="goToSubAccount">
+        <view class="store-icon">👥</view>
+        <view class="store-info">
+          <text class="store-title">子账号管理</text>
+          <text class="store-desc">管理操作员账号和权限</text>
+        </view>
+        <text class="store-arrow">›</text>
+      </view>
+      <view class="store-card" bindtap="goToCustomerService">
+        <view class="store-icon">💬</view>
+        <view class="store-info">
+          <text class="store-title">客服管理</text>
+          <text class="store-desc">客服账号、会话、绩效统计</text>
+        </view>
+        <text class="store-arrow">›</text>
+      </view>
+      <view class="store-tip" wx:if="{{!hasPermission('store_setting')}}">
+        <text>⚠️ 您没有店铺设置权限，如需修改请联系管理员</text>
+      </view>
+    </view>
+
+    <view class="tab-content" wx:if="{{activeTab === 'marketing'}}">
+      <view class="marketing-quick-actions">
+        <view class="quick-action-btn" bindtap="goToGroupBuy">
+          <text class="btn-icon">👥</text>
+          <text class="btn-text">拼团活动</text>
+        </view>
+        <view class="quick-action-btn" bindtap="goToSeckill">
+          <text class="btn-icon">⚡</text>
+          <text class="btn-text">秒杀活动</text>
+        </view>
+        <view class="quick-action-btn" bindtap="goToCoupon">
+          <text class="btn-icon">🎫</text>
+          <text class="btn-text">优惠券</text>
+        </view>
+        <view class="quick-action-btn" bindtap="goToPromotion">
+          <text class="btn-icon">🎯</text>
+          <text class="btn-text">满减活动</text>
+        </view>
+      </view>
+
+      <view class="marketing-tip">
+        <text>📢 营销活动可帮助您吸引更多用户，提升店铺销量</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="verify-modal {{showVerifyModal ? 'show' : ''}}" wx:if="{{showVerifyModal}}">
+    <view class="modal-mask" bindtap="hideVerifyModal"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">核销订单</text>
+        <text class="modal-close" bindtap="hideVerifyModal">×</text>
+      </view>
+      <view class="modal-body" wx:if="{{verifyOrder}}">
+        <view class="verify-info">
+          <text class="info-label">订单号</text>
+          <text class="info-value">{{verifyOrder.orderNo}}</text>
+        </view>
+        <view class="verify-info">
+          <text class="info-label">客户姓名</text>
+          <text class="info-value">{{verifyOrder.customerName}}</text>
+        </view>
+        <view class="verify-info">
+          <text class="info-label">订单金额</text>
+          <text class="info-value highlight">¥{{verifyOrder.amount}}</text>
+        </view>
+        <view class="verify-input">
+          <text class="input-label">核销码</text>
+          <input
+            class="input-field"
+            type="number"
+            maxlength="6"
+            placeholder="请输入6位核销码"
+            value="{{verifyCode}}"
+            bindinput="bindVerifyCodeInput"
+          />
+        </view>
+      </view>
+      <view class="modal-footer">
+        <button class="confirm-btn" bindtap="confirmVerify">确认核销</button>
+      </view>
+    </view>
+  </view>
+</view>

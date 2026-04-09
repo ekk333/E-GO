@@ -1,0 +1,113 @@
+<view class="container">
+  <view class="header">
+    <view class="header-top">
+      <view class="search-bar {{showSearch ? 'active' : ''}}">
+        <icon type="search" size="14" color="#999"></icon>
+        <input 
+          placeholder="搜索商品名称/副标题" 
+          value="{{searchKeyword}}"
+          bindinput="onSearchInput"
+          bindconfirm="onSearchConfirm"
+          confirm-type="search"
+        />
+        <icon wx:if="{{searchKeyword}}" type="clear" size="12" color="#999" bindtap="clearSearch"></icon>
+      </view>
+      <view class="header-actions">
+        <text class="icon-btn" bindtap="toggleSearch">搜索</text>
+        <text class="icon-btn primary" bindtap="goToCategories">分类</text>
+      </view>
+    </view>
+    
+    <scroll-view scroll-x class="filter-tabs">
+      <view 
+        class="filter-tab {{activeFilter === item.id ? 'active' : ''}}" 
+        wx:for="{{filterTabs}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="switchFilter"
+      >
+        {{item.name}}
+        <text class="filter-count" wx:if="{{item.id === 'lowstock' && lowStockCount > 0}}">{{lowStockCount}}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="toolbar" wx:if="{{filteredProducts.length > 0}}">
+    <view class="toolbar-left" bindtap="selectAllProducts">
+      <icon type="{{selectAll ? 'success_circle' : 'circle'}}" size="18" color="{{selectAll ? '#ff6b6b' : '#999'}}"></icon>
+      <text>全选</text>
+    </view>
+    <view class="toolbar-right">
+      <text class="batch-btn" bindtap="batchOnline" wx:if="{{selectedProducts.length > 0}}">上架</text>
+      <text class="batch-btn" bindtap="batchOffline" wx:if="{{selectedProducts.length > 0}}">下架</text>
+      <text class="batch-btn text-danger" bindtap="batchDelete" wx:if="{{selectedProducts.length > 0}}">删除</text>
+    </view>
+  </view>
+
+  <scroll-view scroll-y class="product-list" bindscrolltolower="loadMore">
+    <view class="product-item {{item.selected ? 'selected' : ''}}" wx:for="{{filteredProducts}}" wx:key="id">
+      <view class="product-checkbox" bindtap="selectProduct" data-id="{{item.id}}">
+        <icon type="{{selectedProducts.indexOf(item.id) > -1 ? 'success_circle' : 'circle'}}" size="18" color="{{selectedProducts.indexOf(item.id) > -1 ? '#ff6b6b' : '#ccc'}}"></icon>
+      </view>
+      
+      <view class="product-image">
+        <image src="{{item.image}}" mode="aspectFill" lazy-load></image>
+        <view class="product-status-tag {{item.status}}" wx:if="{{item.status !== 'onsale'}}">
+          {{item.status === 'offline' ? '已下架' : '无货'}}
+        </view>
+      </view>
+      
+      <view class="product-info">
+        <view class="product-name" bindtap="goToEditProduct" data-id="{{item.id}}">{{item.name}}</view>
+        <view class="product-subtitle">{{item.subtitle}}</view>
+        <view class="product-meta">
+          <text class="product-price">¥{{item.price}}</text>
+          <text class="product-original" wx:if="{{item.originalPrice > item.price}}">¥{{item.originalPrice}}</text>
+          <text class="product-stock {{item.stock < 10 ? 'warning' : ''}}" wx:if="{{item.stock > 0}}">
+            库存: {{item.stock}}
+          </text>
+          <text class="product-stock danger" wx:if="{{item.stock < 10 && item.stock > 0}}">库存不足</text>
+          <text class="product-stock danger" wx:if="{{item.stock === 0}}">已售罄</text>
+        </view>
+        <view class="product-tags">
+          <text class="tag" wx:if="{{item.isGroup}}">拼团</text>
+          <text class="tag" wx:if="{{item.isSeckill}}">秒杀</text>
+          <text class="tag highlight" wx:if="{{item.isHighCommission}}">高佣</text>
+          <text class="tag category">{{item.category}}</text>
+        </view>
+      </view>
+      
+      <view class="product-actions">
+        <view class="action-btn {{item.status === 'onsale' ? 'offline' : 'online'}}" bindtap="toggleProductStatus" data-id="{{item.id}}">
+          {{item.status === 'onsale' ? '下架' : '上架'}}
+        </view>
+        <view class="action-btn" bindtap="goToEditProduct" data-id="{{item.id}}">编辑</view>
+        <view class="action-btn" bindtap="showQuickEdit" data-id="{{item.id}}">快速编辑</view>
+        <view class="action-btn" bindtap="goToReviews" data-id="{{item.id}}">评价</view>
+        <view class="action-btn danger" bindtap="deleteProduct" data-id="{{item.id}}">删除</view>
+      </view>
+    </view>
+    
+    <view class="empty-state" wx:if="{{filteredProducts.length === 0}}">
+      <icon type="shopping_bag" size="64" color="#ddd"></icon>
+      <text class="empty-text">暂无商品</text>
+      <view class="empty-action">
+        <text class="btn-primary" bindtap="goToAddProduct">发布新商品</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="bottom-bar">
+    <view class="bottom-info">
+      <text>共 {{filteredProducts.length}} 件商品</text>
+      <text class="separator">|</text>
+      <text class="{{lowStockCount > 0 ? 'warning-text' : ''}}">
+        {{lowStockCount > 0 ? '库存不足 ' + lowStockCount + ' 件' : '库存充足'}}
+      </text>
+    </view>
+    <view class="bottom-actions">
+      <view class="btn-outline" bindtap="goToCategories">分类管理</view>
+      <view class="btn-primary" bindtap="goToAddProduct">发布商品</view>
+    </view>
+  </view>
+</view>

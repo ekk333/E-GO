@@ -1,0 +1,148 @@
+<view class="store-config-page">
+  <view class="config-section">
+    <view class="section-title">基本信息</view>
+    <view class="config-list">
+      <view class="config-item logo-item">
+        <text class="config-label">门店头像</text>
+        <view class="logo-upload" bindtap="uploadLogo">
+          <image src="{{storeConfig.logo}}" mode="aspectFill" />
+          <text class="upload-tip">点击修改</text>
+        </view>
+      </view>
+
+      <view class="config-item" bindtap="showEditShortNameModal">
+        <view class="config-left">
+          <text class="config-label">门店简称</text>
+          <text class="config-hint">用户端展示的短名称</text>
+        </view>
+        <view class="config-right">
+          <text class="config-value">{{storeConfig.shortName}}</text>
+          <text class="config-arrow">›</text>
+        </view>
+      </view>
+
+      <view class="config-item" bindtap="showEditPhoneModal">
+        <view class="config-left">
+          <text class="config-label">联系电话</text>
+        </view>
+        <view class="config-right">
+          <text class="config-value">{{storeConfig.phone}}</text>
+          <text class="config-arrow">›</text>
+        </view>
+      </view>
+
+      <view class="config-item" bindtap="chooseLocation">
+        <view class="config-left">
+          <text class="config-label">门店定位</text>
+        </view>
+        <view class="config-right">
+          <text class="config-value location">{{storeConfig.address}}</text>
+          <text class="config-arrow">›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="config-section">
+    <view class="section-title">用户端展示配置</view>
+    <view class="config-list">
+      <view class="config-item switch-item">
+        <view class="config-left">
+          <text class="config-label">门店入口展示</text>
+          <text class="config-hint">开启后用户可在小程序看到此门店</text>
+        </view>
+        <switch checked="{{storeConfig.showOnUserEntry}}" bindchange="toggleUserEntry" />
+      </view>
+
+      <view class="config-item switch-item" wx:if="{{storeConfig.showOnUserEntry}}">
+        <view class="config-left">
+          <text class="config-label">商品详情页入口</text>
+          <text class="config-hint">在商品详情页显示门店入口</text>
+        </view>
+        <switch checked="{{storeConfig.showOnProductDetail}}" bindchange="toggleProductDetail" />
+      </view>
+
+      <view class="config-item switch-item" wx:if="{{storeConfig.showOnUserEntry}}">
+        <view class="config-left">
+          <text class="config-label">门店专属页入口</text>
+          <text class="config-hint">在门店列表显示此门店</text>
+        </view>
+        <switch checked="{{storeConfig.showOnStorePage}}" bindchange="toggleStorePage" />
+      </view>
+    </view>
+  </view>
+
+  <view class="config-section">
+    <view class="section-title">门店页展示配置</view>
+    <view class="config-list">
+      <view class="config-item switch-item">
+        <view class="config-left">
+          <text class="config-label">显示营业时间</text>
+          <text class="config-hint">门店页顶部展示营业时间</text>
+        </view>
+        <switch checked="{{storeConfig.showBusinessHours}}" bindchange="toggleBusinessHours" />
+      </view>
+
+      <view class="config-item switch-item">
+        <view class="config-left">
+          <text class="config-label">显示导航按钮</text>
+          <text class="config-hint">门店页显示导航到店按钮</text>
+        </view>
+        <switch checked="{{storeConfig.showNavigation}}" bindchange="toggleNavigation" />
+      </view>
+    </view>
+  </view>
+
+  <view class="preview-section">
+    <button class="preview-btn" bindtap="previewStore">预览门店页效果</button>
+  </view>
+
+  <view class="edit-popup" wx:if="{{showEditShortName}}">
+    <view class="popup-mask" bindtap="hideEditShortName"></view>
+    <view class="popup-content">
+      <view class="popup-header">
+        <text class="popup-title">修改门店简称</text>
+        <text class="popup-close" bindtap="hideEditShortName">×</text>
+      </view>
+      <view class="popup-body">
+        <input
+          class="input-field"
+          type="text"
+          maxlength="10"
+          placeholder="请输入门店简称"
+          value="{{newShortName}}"
+          bindinput="bindShortNameInput"
+        />
+        <text class="input-hint">简称长度不超过10个字</text>
+      </view>
+      <view class="popup-footer">
+        <button class="cancel-btn" bindtap="hideEditShortName">取消</button>
+        <button class="save-btn" bindtap="saveShortName">保存</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="edit-popup" wx:if="{{showEditPhone}}">
+    <view class="popup-mask" bindtap="hideEditPhone"></view>
+    <view class="popup-content">
+      <view class="popup-header">
+        <text class="popup-title">修改联系电话</text>
+        <text class="popup-close" bindtap="hideEditPhone">×</text>
+      </view>
+      <view class="popup-body">
+        <input
+          class="input-field"
+          type="number"
+          maxlength="20"
+          placeholder="请输入联系电话"
+          value="{{newPhone}}"
+          bindinput="bindPhoneInput"
+        />
+      </view>
+      <view class="popup-footer">
+        <button class="cancel-btn" bindtap="hideEditPhone">取消</button>
+        <button class="save-btn" bindtap="savePhone">保存</button>
+      </view>
+    </view>
+  </view>
+</view>

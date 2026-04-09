@@ -1,0 +1,136 @@
+<view class="container">
+  <view class="header-bar">
+    <text class="header-title">用户数据分析</text>
+    <view class="header-actions">
+      <view class="action-btn" bindtap="goToDashboard">数据看板</view>
+      <view class="action-btn" bindtap="goToProductAnalysis">商品分析</view>
+    </view>
+  </view>
+
+  <view class="date-filter">
+    <view
+      class="filter-btn {{dateRange === 'week' ? 'active' : ''}}"
+      bindtap="switchDateRange"
+      data-range="week"
+    >近7天</view>
+    <view
+      class="filter-btn {{dateRange === 'month' ? 'active' : ''}}"
+      bindtap="switchDateRange"
+      data-range="month"
+    >近30天</view>
+    <view
+      class="filter-btn {{dateRange === 'all' ? 'active' : ''}}"
+      bindtap="switchDateRange"
+      data-range="all"
+    >全部</view>
+  </view>
+
+  <view class="overview-card">
+    <view class="card-title">用户概览</view>
+    <view class="overview-grid">
+      <view class="grid-item">
+        <view class="item-value">{{overview.totalUsers}}</view>
+        <view class="item-label">总用户数</view>
+      </view>
+      <view class="grid-item">
+        <view class="item-value">{{overview.newUsers}}</view>
+        <view class="item-label">新用户</view>
+      </view>
+      <view class="grid-item">
+        <view class="item-value">{{overview.oldUsers}}</view>
+        <view class="item-label">老用户</view>
+      </view>
+      <view class="grid-item">
+        <view class="item-value">{{overview.newUserRate}}%</view>
+        <view class="item-label">新用户占比</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="stats-card">
+    <view class="card-title">消费分析</view>
+    <view class="stats-grid">
+      <view class="stats-item">
+        <view class="stats-value">{{consumption.avgFrequency}}</view>
+        <view class="stats-label">平均购买频次</view>
+      </view>
+      <view class="stats-item">
+        <view class="stats-value">¥{{consumption.avgAmount}}</view>
+        <view class="stats-label">平均消费金额</view>
+      </view>
+      <view class="stats-item">
+        <view class="stats-value">{{consumption.highValueUsers}}</view>
+        <view class="stats-label">高价值用户</view>
+      </view>
+      <view class="stats-item">
+        <view class="stats-value">{{consumption.activeUsers}}</view>
+        <view class="stats-label">活跃用户</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="chart-card">
+    <view class="card-title">用户年龄分布</view>
+    <view class="age-chart">
+      <view class="age-item">
+        <view class="age-bar" style="height: {{userDistribution.under25 * 3}}rpx"></view>
+        <view class="age-info">
+          <text class="age-percent">{{userDistribution.under25}}%</text>
+          <text class="age-range">25岁以下</text>
+        </view>
+      </view>
+      <view class="age-item">
+        <view class="age-bar" style="height: {{userDistribution.from25to35 * 3}}rpx"></view>
+        <view class="age-info">
+          <text class="age-percent">{{userDistribution.from25to35}}%</text>
+          <text class="age-range">25-35岁</text>
+        </view>
+      </view>
+      <view class="age-item">
+        <view class="age-bar" style="height: {{userDistribution.from35to45 * 3}}rpx"></view>
+        <view class="age-info">
+          <text class="age-percent">{{userDistribution.from35to45}}%</text>
+          <text class="age-range">35-45岁</text>
+        </view>
+      </view>
+      <view class="age-item">
+        <view class="age-bar" style="height: {{userDistribution.above45 * 3}}rpx"></view>
+        <view class="age-info">
+          <text class="age-percent">{{userDistribution.above45}}%</text>
+          <text class="age-range">45岁以上</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="rank-card">
+    <view class="card-title">消费排行TOP5</view>
+    <view class="rank-list">
+      <view class="rank-header">
+        <text class="col-rank">排名</text>
+        <text class="col-user">用户</text>
+        <text class="col-orders">订单数</text>
+        <text class="col-amount">消费金额</text>
+      </view>
+      <view class="rank-item" wx:for="{{topUsers}}" wx:key="id">
+        <view class="col-rank">
+          <view class="rank-badge {{item.id <= 3 ? 'top' : ''}}">{{item.id}}</view>
+        </view>
+        <view class="col-user">
+          <text class="user-name">{{item.name}}</text>
+          <text class="user-phone">{{item.phone}}</text>
+        </view>
+        <text class="col-orders">{{item.orders}}</text>
+        <text class="col-amount">¥{{item.amount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tip-card">
+    <text class="tip-icon">💡</text>
+    <view class="tip-content">
+      <text class="tip-title">分析建议</text>
+      <text class="tip-text">新用户占比22.1%，建议加强新用户引流入转化，同时维护好老用户，提升复购率</text>
+    </view>
+  </view>
+</view>

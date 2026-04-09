@@ -1,0 +1,50 @@
+<view class="withdraw-page">
+  <view class="balance-card">
+    <text class="balance-label">可提现佣金</text>
+    <text class="balance-amount">¥{{commission.available}}</text>
+  </view>
+
+  <view class="withdraw-form">
+    <view class="form-title">提现金额</view>
+    <view class="amount-input-section">
+      <text class="currency-symbol">¥</text>
+      <input class="amount-input" type="digit" value="{{withdrawAmount}}" bindinput="onAmountInput" placeholder="0.00" placeholder-class="placeholder" />
+      <view class="withdraw-all-btn" bindtap="withdrawAll">全部提现</view>
+    </view>
+    <view class="fee-info">
+      <text class="fee-label">手续费：¥{{withdrawFee}}</text>
+      <text class="fee-hint">（微信支付通道费0.6%，平台补贴后无需手续费）</text>
+    </view>
+  </view>
+
+  <view class="method-section">
+    <view class="section-title">提现方式</view>
+    <view class="method-list">
+      <view class="method-item {{selectedMethod === item.id ? 'selected' : ''}}" wx:for="{{methods}}" wx:key="id" bindtap="selectMethod" data-methodid="{{item.id}}">
+        <text class="method-icon">{{item.icon}}</text>
+        <view class="method-info">
+          <text class="method-name">{{item.name}}</text>
+          <text class="method-desc">{{item.desc}}</text>
+        </view>
+        <view class="method-check">
+          <text wx:if="{{selectedMethod === item.id}}">✓</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="actual-section">
+    <text class="actual-label">实际到账</text>
+    <text class="actual-amount">¥{{actualAmount || '0.00'}}</text>
+  </view>
+
+  <view class="submit-section">
+    <view class="submit-btn" bindtap="confirmWithdraw">确认提现</view>
+    <view class="withdraw-tips">
+      <text class="tips-title">提现须知</text>
+      <text class="tips-item">1. 提现申请提交后，1-3个工作日内到账</text>
+      <text class="tips-item">2. 单次提现最低10元，最高5000元</text>
+      <text class="tips-item">3. 如有疑问请联系客服</text>
+    </view>
+  </view>
+</view>

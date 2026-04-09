@@ -1,0 +1,151 @@
+<view class="category">
+  <view class="category-content">
+    <view class="content-header">
+      <text class="content-title">{{currentCategoryName}}</text>
+      <text class="product-count">共{{totalCount}}件商品</text>
+    </view>
+
+    <scroll-view
+      class="product-scroll"
+      scroll-y="{{true}}"
+      refresher-enabled="{{true}}"
+      refresher-triggered="{{isRefreshing}}"
+      bindrefresherrefresh="onRefresh"
+      bindscrolltolower="onScrollToLower"
+      lower-threshold="200"
+      enhanced="{{true}}"
+      show-scrollbar="{{false}}"
+    >
+      <view class="error-state" wx:if="{{isError && products.length === 0}}">
+        <text class="error-icon">⚠️</text>
+        <text class="error-title">加载失败</text>
+        <text class="error-desc">{{errorMsg || '网络请求失败，请稍后重试'}}</text>
+        <view class="retry-btn" bindtap="onRetry">
+          <text>点击重试</text>
+        </view>
+      </view>
+
+      <view class="products-grid" wx:if="{{products.length > 0}}">
+        <view
+          class="product-card"
+          wx:for="{{products}}"
+          wx:key="id"
+          bindtap="onProductClick"
+          data-id="{{item.id}}"
+        >
+          <view class="card-image-wrap" style="background-color: {{item.color || '#E36C09'}}">
+            <text class="product-initial">{{item.name ? item.name[0] : '?'}}</text>
+            <view class="discount-tag" wx:if="{{item.discount < 10}}">
+              <text>{{item.discount}}折</text>
+            </view>
+            <view class="card-tags">
+              <view class="tag-item" wx:for="{{item.tags}}" wx:key="index" wx:for-item="tag">
+                <text>{{tag}}</text>
+              </view>
+            </view>
+          </view>
+
+          <view class="card-body">
+            <view class="product-title-row">
+              <text class="product-name">{{item.name}}</text>
+            </view>
+            <view class="product-meta">
+              <text class="spec-tag" wx:if="{{item.spec}}">{{item.spec}}</text>
+              <text class="sales-text">已售{{item.sales}}件</text>
+            </view>
+
+            <view class="price-section">
+              <view class="price-row">
+                <text class="price-symbol">¥</text>
+                <text class="price-current">{{item.groupPrice}}</text>
+                <text class="price-original">¥{{item.originalPrice}}</text>
+              </view>
+              <view class="buy-btn">
+                <text>立即购买</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="refresh-error" wx:if="{{isError && products.length > 0}}">
+        <text class="refresh-error-text">⚠️ {{errorMsg || '网络异常'}}</text>
+        <text class="refresh-retry" bindtap="onRetry">重试</text>
+      </view>
+
+      <view class="load-more" wx:if="{{isLoading}}">
+        <view class="loading-spinner"></view>
+        <text>加载中...</text>
+      </view>
+      <view class="no-more" wx:if="{{!hasMore && products.length > 0 && !isLoading}}">
+        <text>— 没有更多了 —</text>
+      </view>
+      <view class="empty-state" wx:if="{{products.length === 0 && !isLoading && !isError}}">
+        <text class="empty-icon">📦</text>
+        <text class="empty-title">暂无商品</text>
+        <text class="empty-desc">该分类下暂无商品，敬请期待</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="category-nav">
+    <scroll-view scroll-x="true" class="nav-scroll" scroll-with-animation>
+      <view
+        class="nav-item {{activeCategory === 1 ? 'active' : ''}}"
+        bindtap="selectCategory"
+        data-index="1"
+      >
+        <text>生鲜果蔬</text>
+      </view>
+      <view
+        class="nav-item {{activeCategory === 2 ? 'active' : ''}}"
+        bindtap="selectCategory"
+        data-index="2"
+      >
+        <text>油盐酱醋</text>
+      </view>
+      <view
+        class="nav-item {{activeCategory === 3 ? 'active' : ''}}"
+        bindtap="selectCategory"
+        data-index="3"
+      >
+        <text>日常快消</text>
+      </view>
+      <view
+        class="nav-item {{activeCategory === 4 ? 'active' : ''}}"
+        bindtap="selectCategory"
+        data-index="4"
+      >
+        <text>鞋服箱包</text>
+      </view>
+      <view
+        class="nav-item {{activeCategory === 5 ? 'active' : ''}}"
+        bindtap="selectCategory"
+        data-index="5"
+      >
+        <text>家用电器</text>
+      </view>
+      <view
+        class="nav-item {{activeCategory === 6 ? 'active' : ''}}"
+        bindtap="selectCategory"
+        data-index="6"
+      >
+        <text>家居装饰</text>
+      </view>
+      <view
+        class="nav-item {{activeCategory === 7 ? 'active' : ''}}"
+        bindtap="selectCategory"
+        data-index="7"
+      >
+        <text>建材五金</text>
+      </view>
+      <view
+        class="nav-item {{activeCategory === 8 ? 'active' : ''}}"
+        bindtap="selectCategory"
+        data-index="8"
+      >
+        <text>厨卫套件</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>

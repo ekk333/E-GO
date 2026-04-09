@@ -1,0 +1,164 @@
+<view class="order-list">
+  <view class="header-bar">
+    <view class="header-left">
+      <text class="header-title">我的订单</text>
+    </view>
+    <view class="header-right">
+      <view class="search-btn" bindtap="toggleSearch">🔍</view>
+      <view class="filter-btn" bindtap="toggleFilter">筛选</view>
+    </view>
+  </view>
+
+  <view class="search-bar {{showSearch ? 'show' : ''}}">
+    <input
+      class="search-input"
+      type="text"
+      placeholder="搜索订单号/商品名称"
+      value="{{searchKeyword}}"
+      bindinput="onSearchInput"
+      bindconfirm="onSearchConfirm"
+    />
+    <text class="search-cancel" bindtap="toggleSearch">取消</text>
+  </view>
+
+  <scroll-view class="tabs-scroll" scroll-x enable-flex>
+    <view class="tabs-container">
+      <view
+        class="tab-item {{activeTab === item.id ? 'active' : ''}}"
+        wx:for="{{tabs}}"
+        wx:key="id"
+        wx:if="{{!item.leaderOnly || isLeader}}"
+        bindtap="switchTab"
+        data-id="{{item.id}}"
+      >
+        <text class="tab-name">{{item.name}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="filter-panel {{showFilter ? 'show' : ''}}">
+    <view class="filter-section">
+      <text class="filter-title">时间范围</text>
+      <view class="filter-options">
+        <view class="filter-option {{filterOptions.timeRange === 'all' ? 'active' : ''}}" bindtap="setFilter" data-type="timeRange" data-value="all">全部</view>
+        <view class="filter-option {{filterOptions.timeRange === 'week' ? 'active' : ''}}" bindtap="setFilter" data-type="timeRange" data-value="week">一周内</view>
+        <view class="filter-option {{filterOptions.timeRange === 'month' ? 'active' : ''}}" bindtap="setFilter" data-type="timeRange" data-value="month">一个月内</view>
+        <view class="filter-option {{filterOptions.timeRange === '3month' ? 'active' : ''}}" bindtap="setFilter" data-type="timeRange" data-value="3month">三个月内</view>
+      </view>
+    </view>
+
+    <view class="filter-section">
+      <text class="filter-title">金额范围</text>
+      <view class="filter-options">
+        <view class="filter-option {{filterOptions.amountRange === 'all' ? 'active' : ''}}" bindtap="setFilter" data-type="amountRange" data-value="all">全部</view>
+        <view class="filter-option {{filterOptions.amountRange === '0-50' ? 'active' : ''}}" bindtap="setFilter" data-type="amountRange" data-value="0-50">50元以下</view>
+        <view class="filter-option {{filterOptions.amountRange === '50-100' ? 'active' : ''}}" bindtap="setFilter" data-type="amountRange" data-value="50-100">50-100元</view>
+        <view class="filter-option {{filterOptions.amountRange === '100-200' ? 'active' : ''}}" bindtap="setFilter" data-type="amountRange" data-value="100-200">100-200元</view>
+        <view class="filter-option {{filterOptions.amountRange === '200+' ? 'active' : ''}}" bindtap="setFilter" data-type="amountRange" data-value="200+">200元以上</view>
+      </view>
+    </view>
+
+    <view class="filter-actions">
+      <button class="filter-reset" bindtap="resetFilters">重置</button>
+      <button class="filter-apply" bindtap="applyFilterAndClose">确定</button>
+    </view>
+  </view>
+
+  <view class="order-count" wx:if="{{filteredOrders.length > 0}}">
+    <text>共 {{filteredOrders.length}} 个订单</text>
+  </view>
+
+  <scroll-view class="order-scroll" scroll-y>
+    <view class="order-items">
+      <view
+        class="order-item {{swipeIndex === index ? 'swiped' : ''}}"
+        wx:for="{{filteredOrders}}"
+        wx:key="id"
+      >
+        <view class="order-header" bindtap="viewOrder" data-id="{{item.id}}">
+          <view class="order-header-left">
+            <text class="order-time">{{item.createTime}}</text>
+            <view class="order-no" bindtap="copyOrderNo" data-no="{{item.orderNo}}">
+              <text>{{item.orderNo}}</text>
+              <text class="copy-icon">📋</text>
+            </view>
+          </view>
+          <view class="order-header-right">
+            <text class="order-status {{item.status}}">{{item.statusText}}</text>
+            <view class="group-order-badge" wx:if="{{item.groupInfo && (item.groupInfo.isGroupOrder || item.orderType === 'group_join' || item.orderType === 'group_create')}}">
+              <text>拼团</text>
+            </view>
+            <view class="promotion-badge" wx:if="{{item.isPromotion && isLeader}}">
+              <text>推广订单</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="order-products" bindtap="viewOrder" data-id="{{item.id}}">
+          <view class="product-item" wx:for="{{item.products}}" wx:for-item="product" wx:key="productId">
+            <image src="{{product.image}}" mode="aspectFill" class="product-image" />
+            <view class="product-info">
+              <view class="product-name-row">
+                <text class="product-name">{{product.name}}</text>
+                <view class="commission-tag" wx:if="{{isLeader && product.commission > 0}}">
+                  <text>佣金 ¥{{product.commission}}</text>
+                </view>
+              </view>
+              <text class="product-spec">{{product.spec}}</text>
+              <view class="product-price-row">
+                <text class="product-price">¥{{product.price}}</text>
+                <text class="product-quantity">x{{product.quantity}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="order-summary" bindtap="viewOrder" data-id="{{item.id}}">
+          <view class="summary-left">
+            <text class="product-count">共{{item.products.length}}件商品</text>
+            <text class="pickup-hint" wx:if="{{item.pickupCode}}">取货码: {{item.pickupCode}}</text>
+          </view>
+          <view class="summary-right">
+            <text class="total-label">合计:</text>
+            <text class="total-amount">¥{{item.totalAmount}}</text>
+          </view>
+        </view>
+
+        <view class="group-info" wx:if="{{item.groupInfo}}">
+          <view class="group-badge {{item.groupInfo.countTowardsProgress ? 'counted' : 'not-counted'}}">
+            <text wx:if="{{item.groupInfo.isMyGroup}}">我开的团</text>
+            <text wx:else>我参与的团</text>
+          </view>
+          <text class="group-status">
+            {{item.groupInfo.countTowardsProgress ? '已计入晋升进度' : '不计入晋升进度'}}
+          </text>
+        </view>
+
+        <view class="order-actions">
+          <view class="actions-left">
+            <view class="action-btn cancel-btn" wx:if="{{item.status === 'pending_payment'}}" bindtap="cancelOrder" data-id="{{item.id}}">取消订单</view>
+            <view class="action-btn aftersale-btn" wx:if="{{item.status === 'completed' || item.status === 'after_sale'}}" bindtap="applyAfterSale" data-id="{{item.id}}">申请售后</view>
+          </view>
+          <view class="actions-right">
+            <view class="action-btn primary" wx:if="{{item.status === 'pending_payment'}}" bindtap="payOrder" data-id="{{item.id}}">立即支付</view>
+            <view class="action-btn primary" wx:if="{{item.status === 'pending_pickup'}}" bindtap="viewOrder" data-id="{{item.id}}">查看取货码</view>
+            <view class="action-btn primary" wx:if="{{item.status === 'pending_receipt'}}" bindtap="confirmReceipt" data-id="{{item.id}}">确认收货</view>
+            <view class="action-btn secondary" wx:if="{{item.status === 'completed'}}" bindtap="buyAgain" data-id="{{item.id}}">再次购买</view>
+            <view class="action-btn secondary" wx:if="{{item.status === 'after_sale'}}" bindtap="viewOrder" data-id="{{item.id}}">查看详情</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{filteredOrders.length === 0}}">
+      <view class="empty-icon">{{emptyState.icon}}</view>
+      <text class="empty-text">{{emptyState.text}}</text>
+      <text class="empty-hint">{{emptyState.hint}}</text>
+      <button class="empty-btn" bindtap="goShopping" wx:if="{{activeTab === 'all'}}">去购物</button>
+    </view>
+  </scroll-view>
+
+  <view class="bottom-tip" wx:if="{{filteredOrders.length > 0}}">
+    <text>—— 没有更多了 ——</text>
+  </view>
+</view>

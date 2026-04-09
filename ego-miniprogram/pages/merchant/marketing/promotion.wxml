@@ -1,0 +1,271 @@
+<view class="container">
+  <view class="stats-card">
+    <view class="stats-title">营销数据概览</view>
+    <view class="stats-grid">
+      <view class="stats-item">
+        <text class="stats-value">{{newUserDiscount.statistics.totalParticipants || 0}}</text>
+        <text class="stats-label">参与人数</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-value">{{newUserDiscount.statistics.totalOrders || 0}}</text>
+        <text class="stats-label">成交订单</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-value">¥{{newUserDiscount.statistics.totalAmount || 0}}</text>
+        <text class="stats-label">成交金额</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="module-section">
+    <view class="section-header">
+      <view class="section-title">新人专享优惠</view>
+      <view class="section-action" bindtap="showNewUserModal">
+        <text class="action-icon">⚙️</text>
+        <text>设置</text>
+      </view>
+    </view>
+    <view class="new-user-card">
+      <view class="new-user-info">
+        <view class="new-user-status {{newUserDiscount.status === 'on' ? 'active' : ''}}">
+          <text class="status-dot"></text>
+          <text>{{newUserDiscount.status === 'on' ? '已开启' : '已关闭'}}</text>
+        </view>
+        <view class="new-user-detail" wx:if="{{newUserDiscount.status === 'on'}}">
+          <text class="discount-text">新用户首单满{{newUserDiscount.threshold}}元减{{newUserDiscount.discount}}元</text>
+        </view>
+        <view class="new-user-tip" wx:else>
+          <text>点击设置开启新人优惠</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="module-section">
+    <view class="section-header">
+      <view class="section-title">满减活动</view>
+      <view class="create-btn" bindtap="showFullReduceModal">+ 创建活动</view>
+    </view>
+
+    <view class="filter-bar">
+      <view class="filter-tabs">
+        <view
+          class="filter-tab {{activeFilter === item.id ? 'active' : ''}}"
+          wx:for="{{filterTabs}}"
+          wx:key="id"
+          bindtap="switchFilter"
+          data-id="{{item.id}}"
+        >
+          {{item.name}}
+        </view>
+      </view>
+    </view>
+
+    <view class="full-reduce-list">
+      <view
+        class="full-reduce-card"
+        wx:for="{{filteredFullReduce}}"
+        wx:key="id"
+      >
+        <view class="card-main">
+          <view class="reduce-info">
+            <view class="reduce-name">{{item.name}}</view>
+            <view class="reduce-time">
+              <text>{{item.startTime}} 至 {{item.endTime}}</text>
+            </view>
+          </view>
+          <view class="reduce-value">
+            <text class="value-text">减{{item.discount}}元</text>
+          </view>
+        </view>
+
+        <view class="card-stats">
+          <view class="stat-item">
+            <text class="stat-label">参与人数</text>
+            <text class="stat-value">{{item.participantCount}}</text>
+          </view>
+          <view class="stat-item">
+            <text class="stat-label">成交订单</text>
+            <text class="stat-value">{{item.orderCount}}</text>
+          </view>
+          <view class="stat-item">
+            <text class="stat-label">优惠金额</text>
+            <text class="stat-value">¥{{item.amount}}</text>
+          </view>
+        </view>
+
+        <view class="card-footer">
+          <view class="status-badge {{item.status}}">
+            <text wx:if="{{item.status === 'active'}}">进行中</text>
+            <text wx:elif="{{item.status === 'upcoming'}}">未开始</text>
+            <text wx:elif="{{item.status === 'ended'}}">已结束</text>
+            <text wx:else>已停用</text>
+          </view>
+          <view class="card-actions">
+            <view class="action-btn" bindtap="editFullReduce" data-item="{{item}}">编辑</view>
+            <view class="action-btn {{item.status === 'active' ? 'danger' : 'primary'}}" bindtap="toggleFullReduceStatus" data-id="{{item.id}}">
+              {{item.status === 'active' ? '停用' : '启用'}}
+            </view>
+            <view class="action-btn danger" bindtap="deleteFullReduce" data-id="{{item.id}}">删除</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="empty-state" wx:if="{{filteredFullReduce.length === 0}}">
+        <text class="empty-icon">🎯</text>
+        <text class="empty-text">暂无满减活动</text>
+        <view class="create-tip" bindtap="showFullReduceModal">点击创建第一个满减活动</view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<view class="modal {{showFullReduceModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeFullReduceModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">{{fullReduceForm.id ? '编辑满减活动' : '创建满减活动'}}</text>
+      <text class="modal-close" bindtap="closeFullReduceModal">×</text>
+    </view>
+    <scroll-view class="modal-body" scroll-y>
+      <view class="form-section">
+        <view class="form-title">活动信息</view>
+        <view class="form-group">
+          <text class="form-label">活动名称</text>
+          <input
+            class="form-input"
+            type="text"
+            placeholder="如：满100减10"
+            value="{{fullReduceForm.name}}"
+            data-field="name"
+            bindinput="onFormInput"
+          />
+        </view>
+      </view>
+
+      <view class="form-section">
+        <view class="form-title">优惠设置</view>
+        <view class="form-row">
+          <view class="form-group">
+            <text class="form-label">满（门槛）</text>
+            <input
+              class="form-input"
+              type="digit"
+              placeholder="满X元"
+              value="{{fullReduceForm.threshold}}"
+              data-field="threshold"
+              bindinput="onFormInput"
+            />
+          </view>
+          <view class="form-group">
+            <text class="form-label">减（金额）</text>
+            <input
+              class="form-input"
+              type="digit"
+              placeholder="减Y元"
+              value="{{fullReduceForm.discount}}"
+              data-field="discount"
+              bindinput="onFormInput"
+            />
+          </view>
+        </view>
+      </view>
+
+      <view class="form-section">
+        <view class="form-title">时间设置</view>
+        <view class="form-row">
+          <view class="form-group">
+            <text class="form-label">开始日期</text>
+            <input
+              class="form-input"
+              type="text"
+              placeholder="如：2026-04-05"
+              value="{{fullReduceForm.startTime}}"
+              data-field="startTime"
+              bindinput="onFormInput"
+            />
+          </view>
+          <view class="form-group">
+            <text class="form-label">结束日期</text>
+            <input
+              class="form-input"
+              type="text"
+              placeholder="如：2026-05-05"
+              value="{{fullReduceForm.endTime}}"
+              data-field="endTime"
+              bindinput="onFormInput"
+            />
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="modal-footer">
+      <view class="submit-btn" bindtap="saveFullReduce">保存</view>
+    </view>
+  </view>
+</view>
+
+<view class="modal {{showNewUserModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeNewUserModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">新人专享优惠</text>
+      <text class="modal-close" bindtap="closeNewUserModal">×</text>
+    </view>
+    <scroll-view class="modal-body" scroll-y>
+      <view class="form-section">
+        <view class="form-title">开启状态</view>
+        <view class="status-selector">
+          <view
+            class="status-option {{newUserForm.status === 'on' ? 'active' : ''}}"
+            bindtap="onNewUserSelect"
+            data-field="status"
+            data-value="on"
+          >
+            开启
+          </view>
+          <view
+            class="status-option {{newUserForm.status === 'off' ? 'active' : ''}}"
+            bindtap="onNewUserSelect"
+            data-field="status"
+            data-value="off"
+          >
+            关闭
+          </view>
+        </view>
+      </view>
+
+      <view class="form-section" wx:if="{{newUserForm.status === 'on'}}">
+        <view class="form-title">优惠设置</view>
+        <view class="form-row">
+          <view class="form-group">
+            <text class="form-label">消费门槛</text>
+            <input
+              class="form-input"
+              type="digit"
+              placeholder="满X元"
+              value="{{newUserForm.threshold}}"
+              data-field="threshold"
+              bindinput="onNewUserInput"
+            />
+          </view>
+          <view class="form-group">
+            <text class="form-label">优惠金额</text>
+            <input
+              class="form-input"
+              type="digit"
+              placeholder="减Y元"
+              value="{{newUserForm.discount}}"
+              data-field="discount"
+              bindinput="onNewUserInput"
+            />
+          </view>
+        </view>
+        <view class="tip-text">新用户首笔订单满足门槛即可享受优惠</view>
+      </view>
+    </scroll-view>
+    <view class="modal-footer">
+      <view class="submit-btn" bindtap="saveNewUserDiscount">保存</view>
+    </view>
+  </view>
+</view>

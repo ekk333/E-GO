@@ -1,0 +1,133 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ego-gateway
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+      config:
+        server-addr: ${NACOS_SERVER:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        file-extension: yaml
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: ego-auth
+          uri: lb://ego-auth
+          predicates:
+            - Path=/auth/**
+          filters:
+            - StripPrefix=0
+
+        - id: ego-service-tenant
+          uri: lb://ego-service-tenant
+          predicates:
+            - Path=/tenant/**
+          filters:
+            - StripPrefix=1
+
+        - id: ego-service-user
+          uri: lb://ego-service-user
+          predicates:
+            - Path=/user/**
+          filters:
+            - StripPrefix=1
+
+        - id: ego-service-product
+          uri: lb://ego-service-product
+          predicates:
+            - Path=/product/**
+          filters:
+            - StripPrefix=1
+
+        - id: ego-service-order
+          uri: lb://ego-service-order
+          predicates:
+            - Path=/order/**
+          filters:
+            - StripPrefix=1
+
+        - id: ego-service-payment
+          uri: lb://ego-service-payment
+          predicates:
+            - Path=/payment/**
+          filters:
+            - StripPrefix=1
+
+        - id: ego-service-marketing
+          uri: lb://ego-service-marketing
+          predicates:
+            - Path=/marketing/**
+          filters:
+            - StripPrefix=1
+
+        - id: ego-service-finance
+          uri: lb://ego-service-finance
+          predicates:
+            - Path=/finance/**
+          filters:
+            - StripPrefix=1
+
+        - id: ego-service-data
+          uri: lb://ego-service-data
+          predicates:
+            - Path=/data/**
+          filters:
+            - StripPrefix=1
+
+        - id: ego-service-message
+          uri: lb://ego-service-message
+          predicates:
+            - Path=/message/**
+          filters:
+            - StripPrefix=1
+
+        - id: ego-service-permission
+          uri: lb://ego-service-permission
+          predicates:
+            - Path=/permission/**
+          filters:
+            - StripPrefix=1
+
+        - id: ego-service-promoter
+          uri: lb://ego-service-promoter
+          predicates:
+            - Path=/promoter/**
+          filters:
+            - StripPrefix=1
+
+sa-token:
+  token-name: Authorization
+  timeout: 86400
+  active-timeout: -1
+  is-concurrent: true
+  is-share: true
+  token-style: uuid
+  is-log: false
+  is-read-header: true
+  is-read-cookie: false
+
+knife4j:
+  gateway:
+    enabled: true
+    strategy: discover
+    discover:
+      enabled: true
+      version: openapi3
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

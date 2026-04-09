@@ -1,0 +1,78 @@
+<view class="tab-bar">
+  <view class="tab-container">
+    <scroll-view scroll-x="true" class="tab-scroll" scroll-with-animation enhanced="{{true}}" show-scrollbar="{{false}}">
+      <view
+        class="tab-item {{selected === 0 ? 'active' : ''}} {{tappedIndex === 0 ? 'tapped' : ''}}"
+        data-index="0"
+        bindtap="switchTab"
+        bindtouchstart="onTouchStart"
+        bindtouchend="onTouchEnd"
+      >
+        <text class="tab-text">首页</text>
+      </view>
+      <view
+        class="tab-item {{selected === 1 ? 'active' : ''}} {{tappedIndex === 1 ? 'tapped' : ''}}"
+        data-index="1"
+        bindtap="switchTab"
+        bindtouchstart="onTouchStart"
+        bindtouchend="onTouchEnd"
+      >
+        <text class="tab-text">菜单</text>
+      </view>
+      <view
+        class="tab-item {{selected === 2 ? 'active' : ''}} {{tappedIndex === 2 ? 'tapped' : ''}}"
+        data-index="2"
+        bindtap="switchTab"
+        bindtouchstart="onTouchStart"
+        bindtouchend="onTouchEnd"
+      >
+        <text class="tab-text">团好物</text>
+      </view>
+      <view
+        class="tab-item {{selected === 3 ? 'active' : ''}} {{tappedIndex === 3 ? 'tapped' : ''}}"
+        data-index="3"
+        bindtap="switchTab"
+        bindtouchstart="onTouchStart"
+        bindtouchend="onTouchEnd"
+      >
+        <text class="tab-text">一秒抄底</text>
+      </view>
+      <view
+        class="tab-item {{selected === 4 ? 'active' : ''}} {{tappedIndex === 4 ? 'tapped' : ''}}"
+        data-index="4"
+        bindtap="switchTab"
+        bindtouchstart="onTouchStart"
+        bindtouchend="onTouchEnd"
+      >
+        <text class="tab-text">服务</text>
+      </view>
+      <view
+        class="tab-item {{selected === 5 ? 'active' : ''}} {{tappedIndex === 5 ? 'tapped' : ''}}"
+        data-index="5"
+        bindtap="switchTab"
+        bindtouchstart="onTouchStart"
+        bindtouchend="onTouchEnd"
+      >
+        <text class="tab-text">购物车</text>
+      </view>
+      <view
+        class="tab-item {{selected === 6 ? 'active' : ''}} {{tappedIndex === 6 ? 'tapped' : ''}}"
+        data-index="6"
+        bindtap="switchTab"
+        bindtouchstart="onTouchStart"
+        bindtouchend="onTouchEnd"
+      >
+        <text class="tab-text">订单</text>
+      </view>
+      <view
+        class="tab-item {{selected === 7 ? 'active' : ''}} {{tappedIndex === 7 ? 'tapped' : ''}}"
+        data-index="7"
+        bindtap="switchTab"
+        bindtouchstart="onTouchStart"
+        bindtouchend="onTouchEnd"
+      >
+        <text class="tab-text">我的</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>

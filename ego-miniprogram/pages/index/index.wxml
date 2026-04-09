@@ -1,0 +1,160 @@
+<view class="home-page">
+  <view class="home-header">
+    <view class="search-wrapper">
+      <view class="search-bar">
+        <text class="search-icon">🔍</text>
+        <input
+          class="search-input"
+          type="text"
+          placeholder="搜索商品"
+          value="{{searchKey}}"
+          bindinput="onSearchInput"
+          bindfocus="onSearchFocus"
+          confirm-type="search"
+        />
+        <view class="clear-icon" wx:if="{{searchKey}}" bindtap="onClearInput">
+          <text>✕</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="announcement-wrapper" wx:if="{{announcements.length > 0 && !searchKey}}">
+      <view class="announcement-icon">📢</view>
+      <swiper
+        class="announcement-swiper"
+        vertical="{{true}}"
+        circular="{{true}}"
+        autoplay="{{true}}"
+        interval="{{3000}}"
+        display-multiple-items="{{1}}"
+        skip-hidden-item-layout="{{true}}"
+      >
+        <swiper-item
+          wx:for="{{announcements}}"
+          wx:key="id"
+          class="announcement-item"
+          bindtap="onAnnouncementTap"
+          data-id="{{item.id}}"
+        >
+          <text class="announcement-text">{{item.title}}</text>
+        </swiper-item>
+      </swiper>
+    </view>
+  </view>
+
+  <view class="search-result-header" wx:if="{{searchKey}}">
+    <text class="result-tip">搜索"{{searchKey}}"找到{{searchResults.length}}个商品</text>
+  </view>
+
+  <view class="search-result-grid" wx:if="{{searchKey && searchResults.length > 0}}">
+    <view
+      class="product-card"
+      wx:for="{{searchResults}}"
+      wx:key="id"
+      bindtap="onProductClick"
+      data-id="{{item.id}}"
+    >
+      <view class="product-image-placeholder" style="background-color: {{item.color}}">
+        <text class="product-initial">{{item.name ? item.name[0] : '?'}}</text>
+      </view>
+      <view class="product-body">
+        <view class="product-title-row">
+          <text class="product-name">{{item.name}}</text>
+          <text class="spec-tag" wx:if="{{item.spec}}">{{item.spec}}</text>
+        </view>
+        <view class="product-desc" wx:if="{{item.description}}">
+          <text class="desc-text">{{item.description}}</text>
+        </view>
+        <view class="product-meta">
+          <view class="price-row" wx:if="{{item.groupPrice}}">
+            <text class="price-label">团购价</text>
+            <text class="price-group">¥{{item.groupPrice}}</text>
+          </view>
+          <view class="price-row" wx:else>
+            <text class="price-label">零售价</text>
+            <text class="price-current">¥{{item.price}}</text>
+          </view>
+        </view>
+        <view class="product-stats">
+          <text class="sales-text">已售{{item.sales}}</text>
+          <text class="good-review" wx:if="{{item.goodReviews > 0}}">好评{{item.goodReviews}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-result" wx:if="{{searchKey && searchResults.length === 0 && !isSearching}}">
+    <text class="empty-icon">🔍</text>
+    <text class="empty-text">未找到相关商品</text>
+    <text class="empty-hint">试试其他关键词</text>
+  </view>
+
+  <scroll-view
+    scroll-y="{{true}}"
+    class="home-scroll"
+    wx:if="{{!searchKey}}"
+    refresher-enabled="{{true}}"
+    refresher-triggered="{{isRefreshing}}"
+    bindrefresherrefresh="onPullDownRefresh"
+    enhanced="{{true}}"
+    show-scrollbar="{{false}}"
+    bindscrolltolower="onScrollToLower"
+    lower-threshold="300"
+  >
+    <view class="home-content">
+      <view class="product-grid">
+        <view
+          class="product-card"
+          wx:for="{{displayProducts}}"
+          wx:key="id"
+          bindtap="onProductClick"
+          data-id="{{item.id}}"
+        >
+          <view class="product-image-placeholder" style="background-color: {{item.color}}">
+            <text class="product-initial">{{item.name ? item.name[0] : '?'}}</text>
+          </view>
+          <view class="product-body">
+            <view class="product-title-row">
+              <text class="product-name">{{item.name}}</text>
+              <text class="spec-tag" wx:if="{{item.spec}}">{{item.spec}}</text>
+            </view>
+            <view class="product-desc" wx:if="{{item.description}}">
+              <text class="desc-text">{{item.description}}</text>
+            </view>
+            <view class="product-meta">
+              <view class="price-row" wx:if="{{item.groupPrice}}">
+                <text class="price-label">团购价</text>
+                <text class="price-group">¥{{item.groupPrice}}</text>
+              </view>
+              <view class="price-row" wx:else>
+                <text class="price-label">零售价</text>
+                <text class="price-current">¥{{item.price}}</text>
+              </view>
+            </view>
+            <view class="product-stats">
+              <text class="sales-text">已售{{item.sales}}</text>
+              <text class="good-review" wx:if="{{item.goodReviews > 0}}">好评{{item.goodReviews}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="load-more" wx:if="{{isLoadingMore}}">
+        <text>加载中...</text>
+      </view>
+      <view class="no-more" wx:if="{{!hasMore && displayProducts.length > 0}}">
+        <text>没有更多了</text>
+      </view>
+
+      <view class="loading-overlay" wx:if="{{isInitialLoading}}">
+        <view class="loading-spinner"></view>
+        <text class="loading-text">加载中...</text>
+      </view>
+
+      <view class="error-overlay" wx:if="{{loadError}}">
+        <text class="error-icon">⚠️</text>
+        <text class="error-msg">{{errorMsg}}</text>
+        <text class="retry-btn" bindtap="retryLoad">点击重试</text>
+      </view>
+    </view>
+  </scroll-view>
+</view>

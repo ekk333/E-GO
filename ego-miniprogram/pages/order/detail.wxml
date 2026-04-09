@@ -1,0 +1,231 @@
+<view class="order-detail" wx:if="{{order}}">
+  <view class="status-section">
+    <view class="status-icon">
+      <text class="icon-text" wx:if="{{order.status === 'pending_payment'}}">⏰</text>
+      <text class="icon-text" wx:if="{{order.status === 'pending_pickup'}}">📦</text>
+      <text class="icon-text" wx:if="{{order.status === 'pending_receipt'}}">🚚</text>
+      <text class="icon-text" wx:if="{{order.status === 'completed'}}">✓</text>
+      <text class="icon-text" wx:if="{{order.status === 'closed'}}">×</text>
+      <text class="icon-text" wx:if="{{order.status === 'after_sale'}}">🔄</text>
+    </view>
+    <view class="status-info">
+      <text class="status-text">{{order.statusText}}</text>
+      <text class="status-desc">{{order.statusDesc}}</text>
+    </view>
+  </view>
+
+  <view class="pickup-info" wx:if="{{order.deliveryType === 'pickup' && order.pickupPoint}}">
+    <view class="pickup-header">
+      <text class="pickup-icon">📍</text>
+      <text class="pickup-title">自提信息</text>
+    </view>
+    <view class="pickup-content">
+      <view class="pickup-point">
+        <text class="pickup-name">{{order.pickupPoint.name}}</text>
+        <text class="pickup-address">{{order.pickupPoint.address}}</text>
+        <text class="pickup-phone">{{order.pickupPoint.phone}}</text>
+      </view>
+    </view>
+    <view class="pickup-code-section" wx:if="{{order.pickupCode}}">
+      <view class="code-display" bindtap="togglePickupCode">
+        <text class="code-label">取货码</text>
+        <text class="code-value">{{showPickupCode ? order.pickupCode : '点击查看'}}</text>
+      </view>
+      <view class="code-actions">
+        <view class="code-copy" bindtap="copyPickupCode">复制</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="address-section" wx:if="{{order.deliveryType === 'delivery' && order.address}}">
+    <view class="address-header">
+      <text class="address-icon">🏠</text>
+      <text class="address-title">收货信息</text>
+    </view>
+    <view class="address-content">
+      <view class="recipient-row">
+        <text class="recipient-name">{{order.address.name}}</text>
+        <text class="recipient-phone">{{order.address.phone}}</text>
+      </view>
+      <text class="address-detail">{{order.address.province}}{{order.address.city}}{{order.address.district}}{{order.address.detail}}</text>
+    </view>
+  </view>
+
+  <view class="group-progress" wx:if="{{order.groupInfo}}">
+    <view class="group-header">
+      <view class="group-badge {{order.groupInfo.countTowardsProgress ? 'counted' : 'not-counted'}}">
+        <text wx:if="{{order.groupInfo.isMyGroup}}">我开的团</text>
+        <text wx:else>我参与的团</text>
+      </view>
+    </view>
+    <view class="group-tip">
+      <text class="tip-icon" wx:if="{{order.groupInfo.countTowardsProgress}}">✓</text>
+      <text class="tip-icon" wx:else>!</text>
+      <text class="tip-text">
+        {{order.groupInfo.countTowardsProgress ? '该订单已计入您的晋升进度' : '该订单不计入晋升进度'}}
+      </text>
+    </view>
+  </view>
+
+  <view class="product-section">
+    <view class="section-header">
+      <text class="section-title">商品信息</text>
+    </view>
+    <view class="product-list">
+      <view class="product-item" wx:for="{{order.products}}" wx:key="productId">
+        <image src="{{product.image}}" mode="aspectFill" class="product-image" />
+        <view class="product-info">
+          <view class="product-header">
+            <text class="product-name">{{product.name}}</text>
+            <view class="commission-tag" wx:if="{{isLeader && product.commission > 0}}">
+              <text>佣金 ¥{{product.commission}}</text>
+            </view>
+          </view>
+          <text class="product-spec">{{product.spec}}</text>
+          <view class="product-footer">
+            <text class="product-price">¥{{product.price}}</text>
+            <text class="product-quantity">x{{product.quantity}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="order-info-section">
+    <view class="section-header">
+      <text class="section-title">订单信息</text>
+    </view>
+    <view class="info-list">
+      <view class="info-item">
+        <text class="info-label">订单编号</text>
+        <view class="info-value-row">
+          <text class="info-value">{{order.orderNo}}</text>
+          <text class="copy-btn" bindtap="copyOrderNo">复制</text>
+        </view>
+      </view>
+      <view class="info-item">
+        <text class="info-label">下单时间</text>
+        <text class="info-value">{{order.createTime}}</text>
+      </view>
+      <view class="info-item" wx:if="{{order.payTime}}">
+        <text class="info-label">支付时间</text>
+        <text class="info-value">{{order.payTime}}</text>
+      </view>
+      <view class="info-item" wx:if="{{order.payMethod}}">
+        <text class="info-label">支付方式</text>
+        <text class="info-value">{{order.payMethod}}</text>
+      </view>
+      <view class="info-item" wx:if="{{order.pickupTime}}">
+        <text class="info-label">核销时间</text>
+        <text class="info-value">{{order.pickupTime}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">配送方式</text>
+        <text class="info-value">{{order.deliveryType === 'pickup' ? '到店自提' : '快递配送'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="price-section">
+    <view class="price-item">
+      <text class="price-label">商品总价</text>
+      <text class="price-value">¥{{order.productTotal}}</text>
+    </view>
+    <view class="price-item">
+      <text class="price-label">运费</text>
+      <text class="price-value">¥{{order.shippingFee || 0}}</text>
+    </view>
+    <view class="price-item" wx:if="{{order.discount > 0}}">
+      <text class="price-label">优惠</text>
+      <text class="price-value discount">-¥{{order.discount}}</text>
+    </view>
+    <view class="price-item total">
+      <text class="price-label">实付金额</text>
+      <text class="price-value total">¥{{order.totalAmount}}</text>
+    </view>
+    <view class="price-item commission" wx:if="{{isLeader && order.leaderCommission > 0}}">
+      <text class="price-label">推广佣金</text>
+      <text class="price-value commission">+¥{{order.leaderCommission}}</text>
+    </view>
+  </view>
+
+  <view class="after-sale-progress" wx:if="{{order.status === 'after_sale' && order.afterSaleInfo}}">
+    <view class="section-header">
+      <text class="section-title">售后进度</text>
+    </view>
+    <view class="progress-steps">
+      <view class="step {{order.afterSaleInfo.status === '商家审核中' ? 'current' : ''}}">
+        <view class="step-dot"></view>
+        <text class="step-name">提交申请</text>
+      </view>
+      <view class="step-line"></view>
+      <view class="step {{order.afterSaleInfo.status === '商家同意' ? 'current' : ''}} {{order.afterSaleInfo.status === '退款中' || order.afterSaleInfo.status === '退款成功' ? 'completed' : ''}}">
+        <view class="step-dot"></view>
+        <text class="step-name">商家审核</text>
+      </view>
+      <view class="step-line"></view>
+      <view class="step {{order.afterSaleInfo.status === '退款中' ? 'current' : ''}} {{order.afterSaleInfo.status === '退款成功' ? 'completed' : ''}}">
+        <view class="step-dot"></view>
+        <text class="step-name">退款中</text>
+      </view>
+      <view class="step-line"></view>
+      <view class="step {{order.afterSaleInfo.status === '退款成功' ? 'completed' : ''}}">
+        <view class="step-dot"></view>
+        <text class="step-name">退款完成</text>
+      </view>
+    </view>
+    <view class="after-sale-info">
+      <text class="after-sale-type">售后类型：{{order.afterSaleInfo.type}}</text>
+      <text class="after-sale-amount">退款金额：¥{{order.afterSaleInfo.refundAmount}}</text>
+    </view>
+    <view class="after-sale-actions">
+      <view class="action-btn secondary" bindtap="viewAfterSaleDetail">查看详情</view>
+      <view class="action-btn secondary" bindtap="contactService">联系客服</view>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="bottom-left">
+      <view class="contact-btn" bindtap="contactService">
+        <text class="contact-icon">💬</text>
+        <text class="contact-text">联系客服</text>
+      </view>
+    </view>
+    <view class="bottom-right">
+      <view class="action-btn cancel-btn" wx:if="{{order.status === 'pending_payment'}}" bindtap="cancelOrder">取消订单</view>
+      <view class="action-btn primary" wx:if="{{order.status === 'pending_payment'}}" bindtap="payOrder">立即支付</view>
+      <view class="action-btn secondary" wx:if="{{order.status === 'pending_pickup'}}" bindtap="togglePickupCode">查看取货码</view>
+      <view class="action-btn primary" wx:if="{{order.status === 'pending_receipt'}}" bindtap="confirmReceipt">确认收货</view>
+      <view class="action-btn secondary" wx:if="{{order.status === 'completed'}}" bindtap="buyAgain">再次购买</view>
+      <view class="action-btn aftersale-btn" wx:if="{{order.status === 'completed'}}" bindtap="applyAfterSale">申请售后</view>
+    </view>
+  </view>
+
+  <view class="service-popup" wx:if="{{showServiceContact}}">
+    <view class="popup-mask" bindtap="hideServiceContact"></view>
+    <view class="popup-content">
+      <view class="popup-header">
+        <text class="popup-title">联系客服</text>
+        <text class="popup-close" bindtap="hideServiceContact">×</text>
+      </view>
+      <view class="service-options">
+        <view class="service-item" bindtap="callService">
+          <text class="service-icon">📞</text>
+          <text class="service-text">拨打电话</text>
+          <text class="service-phone">0755-12345678</text>
+        </view>
+        <view class="service-item" bindtap="goToChat">
+          <text class="service-icon">💬</text>
+          <text class="service-text">在线客服</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<view class="order-detail empty" wx:if="{{!order}}">
+  <view class="empty-state">
+    <text class="empty-text">订单不存在</text>
+    <view class="empty-btn" bindtap="goBack">返回</view>
+  </view>
+</view>

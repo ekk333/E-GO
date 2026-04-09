@@ -1,0 +1,40 @@
+<view class="responsive-test">
+  <view class="test-header">
+    <text class="test-title">响应式适配测试</text>
+  </view>
+  
+  <view class="test-section">
+    <text class="section-title">设备尺寸测试</text>
+    <view class="device-info">
+      <text>屏幕宽度: {{windowWidth}}px</text>
+      <text>屏幕高度: {{windowHeight}}px</text>
+      <text>设备像素比: {{pixelRatio}}</text>
+    </view>
+  </view>
+  
+  <view class="test-section">
+    <text class="section-title">布局测试</text>
+    <view class="layout-test">
+      <view class="layout-item">1</view>
+      <view class="layout-item">2</view>
+      <view class="layout-item">3</view>
+      <view class="layout-item">4</view>
+    </view>
+  </view>
+  
+  <view class="test-section">
+    <text class="section-title">字体大小测试</text>
+    <view class="font-test">
+      <text class="font-small">小字体测试</text>
+      <text class="font-medium">中字体测试</text>
+      <text class="font-large">大字体测试</text>
+    </view>
+  </view>
+  
+  <view class="test-section">
+    <text class="section-title">图片适配测试</text>
+    <view class="image-test">
+      <image src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=test%20image&image_size=square" mode="aspectFit" class="test-image" />
+    </view>
+  </view>
+</view>

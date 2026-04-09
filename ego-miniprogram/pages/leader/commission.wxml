@@ -1,0 +1,73 @@
+<view class="commission-page">
+  <view class="commission-header">
+    <view class="header-top">
+      <text class="header-title">佣金中心</text>
+      <text class="header-rule" bindtap="showRules">结算规则 ›</text>
+    </view>
+    <view class="balance-section">
+      <text class="balance-label">可提现佣金</text>
+      <text class="balance-amount">¥{{commission.available}}</text>
+      <view class="balance-actions">
+        <view class="withdraw-btn" bindtap="goToWithdraw">立即提现</view>
+      </view>
+    </view>
+    <view class="balance-stats">
+      <view class="stat-item">
+        <text class="stat-value">¥{{commission.pending}}</text>
+        <text class="stat-label">待到账</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-value">¥{{commission.total}}</text>
+        <text class="stat-label">累计佣金</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-value">¥{{commission.withdrawn}}</text>
+        <text class="stat-label">已提现</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tab-section">
+    <view class="tab-bar">
+      <view class="tab-item {{currentTab === 'detail' ? 'active' : ''}}" bindtap="switchTab" data-tab="detail">
+        <text class="tab-text">佣金明细</text>
+      </view>
+      <view class="tab-item {{currentTab === 'withdraw' ? 'active' : ''}}" bindtap="switchTab" data-tab="withdraw">
+        <text class="tab-text">提现记录</text>
+      </view>
+    </view>
+
+    <view class="tab-content" wx:if="{{currentTab === 'detail'}}">
+      <view class="commission-list">
+        <view class="list-item" wx:for="{{commissionList}}" wx:key="id" bindtap="viewOrderDetail" data-orderno="{{item.orderNo}}">
+          <view class="item-left">
+            <text class="item-product">{{item.productName}}</text>
+            <text class="item-order">订单号: {{item.orderNo}}</text>
+            <text class="item-time">{{item.time}}</text>
+          </view>
+          <view class="item-right">
+            <text class="item-commission">+¥{{item.commission}}</text>
+            <text class="item-status {{item.status === '已到账' ? 'success' : 'pending'}}">{{item.status}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="tab-content" wx:if="{{currentTab === 'withdraw'}}">
+      <view class="withdraw-list">
+        <view class="list-item" wx:for="{{withdrawHistory}}" wx:key="id">
+          <view class="item-left">
+            <text class="item-product">提现至{{item.method}}</text>
+            <text class="item-time">{{item.time}}</text>
+          </view>
+          <view class="item-right">
+            <text class="item-commission">-¥{{item.amount}}</text>
+            <text class="item-status success">{{item.status}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

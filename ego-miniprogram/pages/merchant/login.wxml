@@ -1,0 +1,136 @@
+<view class="merchant-login">
+  <view class="login-header">
+    <view class="logo-section">
+      <view class="logo">🏪</view>
+      <text class="app-name">E-GO 商家中心</text>
+    </view>
+    <text class="login-subtitle">商家专属管理后台</text>
+  </view>
+
+  <view class="login-form">
+    <view class="form-title">
+      <text class="{{loginType === 'account' ? 'active' : ''}}" bindtap="switchLoginType">账号登录</text>
+      <text class="divider">|</text>
+      <text class="{{loginType === 'phone' ? 'active' : ''}}" bindtap="switchLoginType">快捷登录</text>
+    </view>
+
+    <view class="form-item">
+      <view class="input-wrapper">
+        <text class="input-icon">📱</text>
+        <input
+          class="input-field"
+          type="number"
+          maxlength="11"
+          placeholder="请输入手机号"
+          value="{{phone}}"
+          bindinput="bindPhoneInput"
+        />
+      </view>
+    </view>
+
+    <view class="form-item" wx:if="{{loginType === 'account'}}">
+      <view class="input-wrapper">
+        <text class="input-icon">🔒</text>
+        <input
+          class="input-field"
+          type="password"
+          placeholder="请输入密码"
+          value="{{password}}"
+          bindinput="bindPasswordInput"
+        />
+      </view>
+    </view>
+
+    <view class="form-item" wx:if="{{loginType === 'phone'}}">
+      <view class="input-wrapper">
+        <text class="input-icon">🔢</text>
+        <input
+          class="input-field"
+          type="number"
+          maxlength="6"
+          placeholder="请输入验证码"
+          value="{{code}}"
+          bindinput="bindCodeInput"
+        />
+      </view>
+      <view class="code-btn {{canSendCode ? '' : 'disabled'}}" bindtap="sendVerifyCode">
+        <text wx:if="{{canSendCode}}">获取验证码</text>
+        <text wx:else>{{countdown}}s</text>
+      </view>
+    </view>
+
+    <view class="form-item verify-code" wx:if="{{loginType === 'account'}}">
+      <view class="input-wrapper">
+        <text class="input-icon">🔐</text>
+        <input
+          class="input-field"
+          type="number"
+          maxlength="4"
+          placeholder="请输入验证码"
+          value="{{verifyCode}}"
+          bindinput="bindVerifyCodeInput"
+        />
+      </view>
+      <view class="verify-image">
+        <text class="verify-placeholder">点击刷新</text>
+      </view>
+    </view>
+
+    <view class="remember-row">
+      <view class="remember-btn {{rememberAccount ? 'checked' : ''}}" bindtap="toggleRemember">
+        <text class="checkbox">{{rememberAccount ? '✓' : ''}}</text>
+        <text class="remember-text">记住账号</text>
+      </view>
+      <text class="forgot-btn">忘记密码？</text>
+    </view>
+
+    <view class="error-message" wx:if="{{errorMessage}}">
+      <text>{{errorMessage}}</text>
+    </view>
+
+    <button class="login-btn {{isLoading ? 'loading' : ''}}" bindtap="handleLogin" disabled="{{isLoading}}">
+      <text wx:if="{{!isLoading}}">登录</text>
+      <text wx:if="{{isLoading}}">登录中...</text>
+    </button>
+
+    <view class="agreement-row">
+      <view class="agreement-btn {{agreementChecked ? 'checked' : ''}}" bindtap="toggleAgreement">
+        <text class="checkbox">{{agreementChecked ? '✓' : ''}}</text>
+      </view>
+      <view class="agreement-text">
+        <text>我已阅读并同意</text>
+        <text class="agreement-link" bindtap="viewAgreement">《商家入驻协议》</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="login-footer">
+    <text class="footer-text">登录即表示您同意易购社区小店商家协议</text>
+  </view>
+
+  <view class="test-hint">
+    <view class="test-header">
+      <text class="test-title">📌 测试账号（任选其一）</text>
+    </view>
+    <view class="test-accounts">
+      <view class="test-item">
+        <text class="test-role admin">管理员</text>
+        <text class="test-phone">13800138001</text>
+        <text class="test-password">admin123</text>
+      </view>
+      <view class="test-item">
+        <text class="test-role operator">操作员A</text>
+        <text class="test-phone">13800138002</text>
+        <text class="test-password">admin123</text>
+      </view>
+      <view class="test-item">
+        <text class="test-role operator">操作员B</text>
+        <text class="test-phone">13800138003</text>
+        <text class="test-password">admin123</text>
+      </view>
+    </view>
+    <view class="test-tip">
+      <text>快捷登录验证码：123456</text>
+    </view>
+  </view>
+</view>

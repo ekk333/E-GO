@@ -1,0 +1,115 @@
+<view class="coupons-page">
+  <view class="search-bar">
+    <view class="search-input-wrapper">
+      <text class="search-icon">🔍</text>
+      <input class="search-input" placeholder="搜索优惠券名称/店铺/券码" value="{{searchKeyword}}" bindinput="onSearch" confirm-type="search" />
+      <text class="clear-btn" wx:if="{{searchKeyword}}" bindtap="clearSearch">✕</text>
+    </view>
+  </view>
+
+  <view class="filter-bar">
+    <scroll-view scroll-x class="filter-scroll">
+      <view class="filter-list">
+        <view class="filter-item {{currentFilter === item.id ? 'active' : ''}}" wx:for="{{filters}}" wx:key="id" bindtap="switchFilter" data-filterid="{{item.id}}">
+          <text class="filter-text">{{item.name}}</text>
+          <text class="filter-count" wx:if="{{item.count > 0}}">{{item.count}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="coupons-section" animation="{{animationData}}">
+    <view class="coupons-list" wx:if="{{filteredCoupons.length > 0}}">
+      <view class="coupon-card {{item.status}}" wx:for="{{filteredCoupons}}" wx:key="id" bindtap="showCouponDetail" data-id="{{item.id}}">
+        <view class="coupon-left">
+          <view class="coupon-value-section">
+            <text class="coupon-symbol" wx:if="{{item.type === 'cash'}}">¥</text>
+            <text class="coupon-value">{{item.type === 'percent' ? item.value + '折' : item.value}}</text>
+            <text class="coupon-unit" wx:if="{{item.type === 'cash'}}">优惠券</text>
+          </view>
+          <view class="coupon-condition">
+            <text wx:if="{{item.minAmount !== '0'}}">满{{item.minAmount}}元可用</text>
+            <text wx:else>无门槛</text>
+          </view>
+        </view>
+        <view class="coupon-divider">
+          <view class="coupon-circle top"></view>
+          <view class="coupon-dashed"></view>
+          <view class="coupon-circle bottom"></view>
+        </view>
+        <view class="coupon-right">
+          <view class="coupon-name">{{item.name}}</view>
+          <view class="coupon-shop">{{item.shopName}}</view>
+          <view class="coupon-time">{{item.startTime}} 至 {{item.endTime}}</view>
+          <view class="coupon-tags">
+            <view class="tag hot" wx:if="{{item.isHot}}">热</view>
+            <view class="tag new" wx:if="{{item.isNew}}">新</view>
+          </view>
+        </view>
+        <view class="coupon-status-overlay" wx:if="{{item.status !== 'unused'}}">
+          <text class="status-text" wx:if="{{item.status === 'used'}}">已使用</text>
+          <text class="status-text" wx:if="{{item.status === 'expired'}}">已过期</text>
+        </view>
+      </view>
+    </view>
+    <view class="empty-state" wx:else>
+      <text class="empty-icon">🎫</text>
+      <text class="empty-text">暂无优惠券</text>
+      <text class="empty-hint">快去领取更多优惠券吧</text>
+    </view>
+  </view>
+
+  <view class="modal-overlay" wx:if="{{showDetailModal}}" bindtap="hideCouponDetail">
+    <view class="coupon-detail-modal" catchtap="useCoupon" data-id="{{selectedCoupon.id}}">
+      <view class="modal-header">
+        <text class="modal-title">优惠券详情</text>
+        <text class="modal-close" bindtap="hideCouponDetail">✕</text>
+      </view>
+      <view class="modal-content" wx:if="{{selectedCoupon}}">
+        <view class="detail-coupon-value">
+          <text class="detail-symbol" wx:if="{{selectedCoupon.type === 'cash'}}">¥</text>
+          <text class="detail-value">{{selectedCoupon.type === 'percent' ? selectedCoupon.value + '折' : selectedCoupon.value}}</text>
+          <text class="detail-unit" wx:if="{{selectedCoupon.type === 'cash'}}">优惠券</text>
+        </view>
+        <view class="detail-coupon-name">{{selectedCoupon.name}}</view>
+        <view class="detail-condition" wx:if="{{selectedCoupon.minAmount !== '0'}}">
+          满{{selectedCoupon.minAmount}}元可用
+        </view>
+        <view class="detail-condition" wx:else>
+          无门槛使用
+        </view>
+        <view class="detail-divider"></view>
+        <view class="detail-row">
+          <text class="detail-label">使用店铺</text>
+          <text class="detail-value-text">{{selectedCoupon.shopName}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">有效期</text>
+          <text class="detail-value-text">{{selectedCoupon.startTime}} 至 {{selectedCoupon.endTime}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">券码</text>
+          <view class="code-row">
+            <text class="detail-code">{{selectedCoupon.code}}</text>
+            <view class="copy-btn" bindtap="copyCode" data-code="{{selectedCoupon.code}}">复制</view>
+          </view>
+        </view>
+        <view class="used-time-row" wx:if="{{selectedCoupon.status === 'used' && selectedCoupon.usedTime}}">
+          <text class="used-label">使用时间：</text>
+          <text class="used-value">{{selectedCoupon.usedTime}}</text>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <view class="use-btn" wx:if="{{selectedCoupon.status === 'unused'}}" bindtap="useCoupon" data-id="{{selectedCoupon.id}}">
+          立即使用
+        </view>
+        <view class="expired-btn" wx:elif="{{selectedCoupon.status === 'expired'}}">
+          已过期
+        </view>
+        <view class="used-btn" wx:elif="{{selectedCoupon.status === 'used'}}">
+          已使用
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

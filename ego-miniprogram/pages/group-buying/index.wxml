@@ -1,0 +1,245 @@
+<view class="flash-sale">
+  <view class="flash-header">
+    <view class="header-banner">
+      <view class="banner-content">
+        <text class="banner-title">一秒抄底</text>
+        <text class="banner-subtitle">限时秒杀 抢到就是赚到</text>
+      </view>
+      <view class="banner-clock">
+        <text class="clock-icon">⏰</text>
+      </view>
+    </view>
+
+    <view class="session-tabs">
+      <view
+        class="session-tab {{currentSession === 'morning' ? 'active' : ''}}"
+        bindtap="switchSession"
+        data-session="morning"
+      >
+        <view class="tab-time">06:59</view>
+        <view class="tab-status">
+          <text class="status-dot"></text>
+          <text class="status-text">{{morningStatus}}</text>
+        </view>
+      </view>
+      <view
+        class="session-tab {{currentSession === 'noon' ? 'active' : ''}}"
+        bindtap="switchSession"
+        data-session="noon"
+      >
+        <view class="tab-time">14:59</view>
+        <view class="tab-status">
+          <text class="status-dot"></text>
+          <text class="status-text">{{noonStatus}}</text>
+        </view>
+      </view>
+      <view
+        class="session-tab {{currentSession === 'evening' ? 'active' : ''}}"
+        bindtap="switchSession"
+        data-session="evening"
+      >
+        <view class="tab-time">20:59</view>
+        <view class="tab-status">
+          <text class="status-dot"></text>
+          <text class="status-text">{{eveningStatus}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="global-countdown" wx:if="{{currentSessionCountdown}}">
+      <text class="countdown-label">{{currentSessionCountdown.label}}</text>
+      <view class="countdown-numbers">
+        <view class="countdown-block">{{currentSessionCountdown.hours}}</view>
+        <text class="countdown-sep">:</text>
+        <view class="countdown-block">{{currentSessionCountdown.minutes}}</view>
+        <text class="countdown-sep">:</text>
+        <view class="countdown-block">{{currentSessionCountdown.seconds}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="page-indicator">
+    <text class="page-current">第{{currentPage}}页</text>
+    <view class="page-dots">
+      <view
+        class="page-dot {{page === currentPage ? 'active' : ''}}"
+        wx:for="{{totalPages}}"
+        wx:key="index"
+        bindtap="goToPage"
+        data-page="{{index + 1}}"
+      ></view>
+    </view>
+  </view>
+
+  <scroll-view
+    class="product-scroll"
+    scroll-y="{{true}}"
+    refresher-enabled="{{true}}"
+    refresher-triggered="{{isRefreshing}}"
+    bindrefresherrefresh="onRefresh"
+    bindscrolltolower="onScrollToLower"
+    lower-threshold="150"
+    enhanced="{{true}}"
+    show-scrollbar="{{false}}"
+  >
+    <view class="products-grid">
+      <view
+        class="product-card {{item.statusClass}}"
+        wx:for="{{products}}"
+        wx:key="id"
+      >
+        <view class="card-status-bar" wx:if="{{item.status !== 'available'}}">
+          <text class="status-bar-text">{{item.statusText}}</text>
+        </view>
+
+        <view class="card-image-wrap">
+          <image
+            src="{{item.image}}"
+            mode="aspectFill"
+            class="product-image"
+            lazy-load="{{true}}"
+          />
+          <view class="stock-overlay" wx:if="{{item.stock === 0 && item.status === 'available'}}">
+            <text class="sold-out-text">已售罄</text>
+          </view>
+          <view class="discount-tag" wx:if="{{item.discountPercent < 100}}">
+            <text>{{item.discountPercent / 10}}折</text>
+          </view>
+        </view>
+
+        <view class="card-body">
+          <text class="product-name">{{item.name}}</text>
+
+          <view class="price-row">
+            <view class="price-left">
+              <text class="price-symbol">¥</text>
+              <text class="price-current">{{item.seckillPrice}}</text>
+              <text class="price-unit">/起</text>
+            </view>
+            <view class="price-right">
+              <text class="price-original">¥{{item.originalPrice}}</text>
+            </view>
+          </view>
+
+          <view class="stock-row">
+            <view class="stock-bar-wrap">
+              <view class="stock-bar">
+                <view
+                  class="stock-fill"
+                  style="width: {{item.stockPercent}}%"
+                ></view>
+              </view>
+            </view>
+            <text class="stock-text" wx:if="{{item.stock > 0}}">剩{{item.stock}}件</text>
+            <text class="stock-text stock-empty" wx:if="{{item.stock === 0}}">已售罄</text>
+          </view>
+
+          <view class="action-row">
+            <view class="limit-info" wx:if="{{item.buyLimit > 0}}">
+              <text>限购{{item.buyLimit}}件</text>
+            </view>
+            <button
+              class="flash-btn {{item.statusClass}}"
+              bindtap="onFlashBuy"
+              data-id="{{item.id}}"
+              disabled="{{item.statusClass !== 'available' || item.stock === 0}}"
+            >
+              <text class="btn-text">{{item.btnText}}</text>
+            </button>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="load-more" wx:if="{{isLoading}}">
+      <view class="loading-spinner"></view>
+      <text>加载中...</text>
+    </view>
+    <view class="no-more" wx:if="{{!hasMore && products.length > 0}}">
+      <text>— 没有更多了 —</text>
+    </view>
+
+    <view class="empty-state" wx:if="{{products.length === 0 && !isLoading}}">
+      <text class="empty-icon">⏰</text>
+      <text class="empty-title">{{emptyTitle}}</text>
+      <text class="empty-desc">{{emptyDesc}}</text>
+    </view>
+  </scroll-view>
+
+  <view class="buy-modal" wx:if="{{showBuyModal}}">
+    <view class="modal-mask" bindtap="closeBuyModal"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <image src="{{selectedProduct.image}}" mode="aspectFill" class="modal-image" />
+        <view class="modal-info">
+          <text class="modal-name">{{selectedProduct.name}}</text>
+          <view class="modal-price-row">
+            <text class="modal-price-symbol">¥</text>
+            <text class="modal-price">{{selectedProduct.seckillPrice}}</text>
+          </view>
+          <text class="modal-stock">库存: {{selectedProduct.stock}} 件</text>
+          <text class="modal-limit" wx:if="{{selectedProduct.buyLimit > 0}}">限购 {{selectedProduct.buyLimit}} 件</text>
+        </view>
+        <view class="modal-close" bindtap="closeBuyModal">×</view>
+      </view>
+
+      <view class="modal-body">
+        <view class="quantity-row">
+          <text class="quantity-label">购买数量</text>
+          <view class="quantity-control">
+            <view
+              class="qty-btn {{buyQuantity <= 1 ? 'disabled' : ''}}"
+              bindtap="decreaseQty"
+            >-</view>
+            <text class="qty-value">{{buyQuantity}}</text>
+            <view
+              class="qty-btn {{buyQuantity >= maxBuyQty ? 'disabled' : ''}}"
+              bindtap="increaseQty"
+            >+</view>
+          </view>
+        </view>
+
+        <view class="modal-total">
+          <text class="total-label">合计</text>
+          <text class="total-price">¥{{totalPrice}}</text>
+        </view>
+
+        <view class="modal-error" wx:if="{{buyError}}">
+          <text>⚠️ {{buyError}}</text>
+        </view>
+      </view>
+
+      <view class="modal-footer">
+        <button
+          class="confirm-btn"
+          bindtap="confirmBuy"
+          disabled="{{isBuying}}"
+        >
+          <text wx:if="{{!isBuying}}">确认抢购</text>
+          <text wx:if="{{isBuying}}">抢购中...</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <view class="result-modal" wx:if="{{showResultModal}}">
+    <view class="result-mask"></view>
+    <view class="result-content {{resultType}}">
+      <view class="result-icon">
+        <text wx:if="{{resultType === 'success'}}">✓</text>
+        <text wx:if="{{resultType === 'fail'}}">✗</text>
+        <text wx:if="{{resultType === 'soldout'}}">🔥</text>
+      </view>
+      <text class="result-title">{{resultTitle}}</text>
+      <text class="result-msg" wx:if="{{resultMsg}}">{{resultMsg}}</text>
+      <view class="result-btns">
+        <button class="result-btn btn-primary" bindtap="resultConfirm" wx:if="{{resultType === 'success'}}">
+          去支付
+        </button>
+        <button class="result-btn btn-default" bindtap="resultConfirm">
+          {{resultType === 'success' ? '继续秒杀' : '我知道了'}}
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

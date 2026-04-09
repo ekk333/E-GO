@@ -1,0 +1,59 @@
+<view class="service-page">
+  <scroll-view
+    class="products-section"
+    scroll-y="true"
+    bindscrolltolower="onScrollToLower"
+    lower-threshold="100"
+    refresher-enabled="true"
+    refresher-threshold="45"
+    bindrefresherrefresh="onRefresh"
+    refresher-triggered="{{isRefreshing}}"
+  >
+    <view class="products-grid">
+      <view class="product-card" wx:for="{{filteredProducts}}" wx:key="id" bindtap="goToServiceDetail" data-id="{{item.id}}">
+        <view class="product-image-placeholder" style="background-color: {{item.color}}">
+          <text class="product-initial">{{item.name ? item.name[0] : '?'}}</text>
+        </view>
+        <view class="product-info">
+          <text class="product-name">{{item.name}}</text>
+          <text class="product-desc">{{item.description}}</text>
+          <view class="product-meta">
+            <text class="product-price">¥{{item.price}}</text>
+            <text class="product-sales">已售{{item.sales}}件</text>
+          </view>
+          <view class="product-actions">
+            <button class="btn-order" bindtap="handleOrder" data-id="{{item.id}}">立即订购</button>
+            <button class="btn-reserve" bindtap="handleReserve" data-id="{{item.id}}">立即预约</button>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="loading-more" wx:if="{{isLoading}}">
+      <text>加载中...</text>
+    </view>
+
+    <view class="no-more" wx:if="{{!hasMore && filteredProducts.length > 0}}">
+      <text>没有更多商品了</text>
+    </view>
+  </scroll-view>
+
+  <view class="service-catalog">
+    <view class="catalog-item {{activeCatalog === 'fresh' ? 'active' : ''}}"
+          bindtap="filterByCatalog" data-catalog="fresh" style="background-color: #4CAF50;">
+      <text>体能教培</text>
+    </view>
+    <view class="catalog-item {{activeCatalog === 'home' ? 'active' : ''}}"
+          bindtap="filterByCatalog" data-catalog="home" style="background-color: #2196F3;">
+      <text>家政维护</text>
+    </view>
+    <view class="catalog-item {{activeCatalog === 'car' ? 'active' : ''}}"
+          bindtap="filterByCatalog" data-catalog="car" style="background-color: #FF9800;">
+      <text>爱车养护</text>
+    </view>
+    <view class="catalog-item {{activeCatalog === 'decor' ? 'active' : ''}}"
+          bindtap="filterByCatalog" data-catalog="decor" style="background-color: #9C27B0;">
+      <text>家居装饰</text>
+    </view>
+  </view>
+</view>

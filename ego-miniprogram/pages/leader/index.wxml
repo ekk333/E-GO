@@ -1,0 +1,176 @@
+<view class="leader-center">
+  <view class="leader-header">
+    <view class="header-bg"></view>
+    <view class="user-info-section">
+      <view class="avatar-wrapper">
+        <image src="{{userInfo.avatar}}" class="avatar" />
+        <view class="leader-badge">{{userInfo.leaderBadge}}</view>
+      </view>
+      <view class="user-detail">
+        <view class="user-name-row">
+          <text class="user-name">{{userInfo.nickname}}</text>
+          <view class="level-tag">{{userInfo.level}}</view>
+        </view>
+        <text class="leader-hint">已解锁全部推广权限</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="commission-overview">
+    <view class="section-header">
+      <text class="section-title">💰 佣金概览</text>
+      <text class="section-more" bindtap="goToCommission">明细 ›</text>
+    </view>
+    <view class="commission-cards">
+      <view class="commission-card available" bindtap="withdraw">
+        <text class="card-amount">¥{{commission.available}}</text>
+        <text class="card-label">可提现</text>
+        <view class="withdraw-btn-small">立即提现</view>
+      </view>
+      <view class="commission-card">
+        <text class="card-amount">¥{{commission.pending}}</text>
+        <text class="card-label">待到账</text>
+      </view>
+      <view class="commission-card">
+        <text class="card-amount">¥{{commission.total}}</text>
+        <text class="card-label">累计佣金</text>
+      </view>
+      <view class="commission-card">
+        <text class="card-amount">¥{{commission.withdrawn}}</text>
+        <text class="card-label">已提现</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="quick-actions">
+    <view class="section-header">
+      <text class="section-title">🎯 推广工具</text>
+    </view>
+    <view class="actions-grid">
+      <view class="action-item" bindtap="goToCommission" data-path="{{quickActions[0].path}}">
+        <text class="action-icon">{{quickActions[0].icon}}</text>
+        <text class="action-title">{{quickActions[0].title}}</text>
+        <text class="action-subtitle">{{quickActions[0].subtitle}}</text>
+      </view>
+      <view class="action-item" bindtap="goToPromotionData" data-path="{{quickActions[1].path}}">
+        <text class="action-icon">{{quickActions[1].icon}}</text>
+        <text class="action-title">{{quickActions[1].title}}</text>
+        <text class="action-subtitle">{{quickActions[1].subtitle}}</text>
+      </view>
+      <view class="action-item" bindtap="goToHighCommission" data-path="{{quickActions[2].path}}">
+        <text class="action-icon">{{quickActions[2].icon}}</text>
+        <text class="action-title">{{quickActions[2].title}}</text>
+        <text class="action-subtitle">{{quickActions[2].subtitle}}</text>
+      </view>
+      <view class="action-item" bindtap="goToTeam" data-path="{{quickActions[3].path}}">
+        <text class="action-icon">{{quickActions[3].icon}}</text>
+        <text class="action-title">{{quickActions[3].title}}</text>
+        <text class="action-subtitle">{{quickActions[3].subtitle}}</text>
+      </view>
+      <view class="action-item" bindtap="goToPage" data-path="{{quickActions[4].path}}">
+        <text class="action-icon">{{quickActions[4].icon}}</text>
+        <text class="action-title">{{quickActions[4].title}}</text>
+        <text class="action-subtitle">{{quickActions[4].subtitle}}</text>
+      </view>
+      <view class="action-item" bindtap="goToPage" data-path="{{quickActions[5].path}}">
+        <text class="action-icon">{{quickActions[5].icon}}</text>
+        <text class="action-title">{{quickActions[5].title}}</text>
+        <text class="action-subtitle">{{quickActions[5].subtitle}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="promotion-summary">
+    <view class="section-header">
+      <text class="section-title">📈 推广概览</text>
+      <text class="section-more" bindtap="goToPromotionData">数据看板 ›</text>
+    </view>
+    <view class="promotion-stats">
+      <view class="stat-row">
+        <view class="stat-item">
+          <text class="stat-value">{{promotionStats.totalShares}}</text>
+          <text class="stat-label">推广次数</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-value">{{promotionStats.clickCount}}</text>
+          <text class="stat-label">点击人数</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-value">{{promotionStats.orderCount}}</text>
+          <text class="stat-label">成交订单</text>
+        </view>
+      </view>
+      <view class="stat-row">
+        <view class="stat-item">
+          <text class="stat-value">{{promotionStats.orderRate}}</text>
+          <text class="stat-label">转化率</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-value">¥{{promotionStats.totalAmount}}</text>
+          <text class="stat-label">成交金额</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="team-summary">
+    <view class="section-header">
+      <text class="section-title">👥 团队概览</text>
+      <text class="section-more" bindtap="goToTeam">团队管理 ›</text>
+    </view>
+    <view class="team-stats">
+      <view class="stat-row">
+        <view class="stat-item">
+          <text class="stat-value">{{teamStats.totalMembers}}</text>
+          <text class="stat-label">团队成员</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-value">{{teamStats.activeMembers}}</text>
+          <text class="stat-label">活跃成员</text>
+        </view>
+      </view>
+      <view class="stat-row">
+        <view class="stat-item">
+          <text class="stat-value">{{teamStats.teamOrders}}</text>
+          <text class="stat-label">团队订单</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-value">¥{{teamStats.teamAmount}}</text>
+          <text class="stat-label">团队业绩</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-value">¥{{teamStats.teamReward}}</text>
+          <text class="stat-label">团队奖励</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="high-commission-section">
+    <view class="section-header">
+      <text class="section-title">🎯 高佣精选</text>
+      <text class="section-more" bindtap="goToHighCommission">查看更多 ›</text>
+    </view>
+    <scroll-view scroll-x class="product-scroll">
+      <view class="product-list">
+        <view class="product-card" wx:for="{{highCommissionProducts}}" wx:key="id" bindtap="viewProduct" data-id="{{item.id}}">
+          <image src="{{item.image}}" mode="aspectFill" class="product-image" />
+          <view class="product-info">
+            <text class="product-name">{{item.name}}</text>
+            <view class="product-price-row">
+              <text class="product-price">¥{{item.price}}</text>
+              <text class="product-commission">佣金 ¥{{item.commission}}</text>
+            </view>
+            <view class="product-meta">
+              <text class="commission-rate">{{item.commissionRate}}佣金</text>
+              <text class="sales-count">已售{{item.sales}}</text>
+            </view>
+            <view class="product-actions">
+              <view class="action-btn primary" bindtap="copyLink" data-id="{{item.id}}">一键推广</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>

@@ -1,0 +1,154 @@
+<view class="good-things-center">
+  <view class="products-section">
+    <view class="products-grid">
+      <view
+        class="product-card"
+        wx:for="{{filteredProducts}}"
+        wx:key="id"
+        bindtap="onProductClick"
+        data-id="{{item.id}}"
+      >
+        <view class="product-image" style="background-color: {{item.color}}">
+          <text class="image-placeholder">{{item.name[0]}}</text>
+        </view>
+
+        <view class="product-body">
+          <view class="product-title-row">
+            <text class="product-name">{{item.name}}</text>
+            <text class="spec-tag" wx:if="{{item.spec}}">{{item.spec}}</text>
+          </view>
+
+          <view class="product-desc">
+            <text class="desc-text">{{item.description}}</text>
+          </view>
+
+          <view class="product-meta">
+            <view class="price-row">
+              <text class="price-label">团购价</text>
+              <text class="price-current">¥{{item.groupPrice}}</text>
+            </view>
+            <view class="retail-price-row" wx:if="{{item.retailPrice}}">
+              <text class="retail-label">单购价</text>
+              <text class="retail-price">¥{{item.retailPrice}}</text>
+            </view>
+          </view>
+
+          <view class="product-stats">
+            <text class="sales-text">已售{{item.sales}}</text>
+            <text class="good-review">好评{{item.goodReviews}}</text>
+          </view>
+
+          <view class="product-actions" catchtap="stopPropagation">
+            <view
+              class="action-btn btn-buy"
+              bindtap="onBuyNow"
+              data-product="{{item}}"
+            >
+              <block wx:if="{{buttonStates[item.id + '_buy'] === 'loading'}}">
+                <view class="btn-loading">
+                  <view class="loading-spinner-small"></view>
+                </view>
+              </block>
+              <block wx:elif="{{buttonStates[item.id + '_buy'] === 'success'}}">
+                <text class="btn-text">✓</text>
+              </block>
+              <block wx:else>
+                <text class="btn-text">立即购买</text>
+              </block>
+            </view>
+
+            <view
+              class="action-btn btn-group"
+              bindtap="onStartGroup"
+              data-product="{{item}}"
+            >
+              <block wx:if="{{buttonStates[item.id + '_group'] === 'loading'}}">
+                <view class="btn-loading">
+                  <view class="loading-spinner-small"></view>
+                </view>
+              </block>
+              <block wx:elif="{{buttonStates[item.id + '_group'] === 'success'}}">
+                <text class="btn-text">✓</text>
+              </block>
+              <block wx:else>
+                <text class="btn-text">我要开团</text>
+              </block>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="loading-more" wx:if="{{isLoading}}">
+      <view class="loading-spinner"></view>
+      <text>加载中...</text>
+    </view>
+
+    <view class="no-more" wx:if="{{!hasMore && filteredProducts.length > 0}}">
+      <text>— 没有更多了 —</text>
+    </view>
+
+    <view class="empty-state" wx:if="{{filteredProducts.length === 0 && !isLoading}}">
+      <text class="empty-icon">🎁</text>
+      <text class="empty-title">暂无商品</text>
+      <view class="empty-btn" bindtap="goHome">
+        <text class="empty-btn-text">去首页看看</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="spec-popup" wx:if="{{showSpec}}" catchtap="closeSpecPopup">
+    <view class="popup-mask"></view>
+    <view class="popup-content" catchtap="stopPropagation">
+      <view class="popup-header">
+        <view class="popup-image" style="background-color: {{selectedProduct.color}}">
+          <text class="image-placeholder-large">{{selectedProduct.name[0]}}</text>
+        </view>
+        <view class="popup-info">
+          <view class="popup-price-row">
+            <text class="popup-price-symbol">¥</text>
+            <text class="popup-price">{{selectedPrice}}</text>
+          </view>
+          <text class="popup-stock">库存: {{selectedStock}}</text>
+          <text class="popup-selected-specs">已选: {{selectedSpecs.join(', ')}}</text>
+        </view>
+        <text class="popup-close" bindtap="closeSpecPopup">×</text>
+      </view>
+
+      <view class="popup-body">
+        <view class="quantity-group">
+          <text class="quantity-label">购买数量</text>
+          <view class="quantity-control">
+            <view
+              class="quantity-btn {{quantity <= 1 ? 'disabled' : ''}}"
+              bindtap="decreaseQuantity"
+            >
+              <text>-</text>
+            </view>
+            <text class="quantity-value">{{quantity}}</text>
+            <view
+              class="quantity-btn {{quantity >= selectedStock ? 'disabled' : ''}}"
+              bindtap="increaseQuantity"
+            >
+              <text>+</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="popup-footer">
+        <view class="popup-btn btn-buy" bindtap="onConfirmBuy">
+          <block wx:if="{{buttonStates[selectedProduct.id + '_' + currentAction] === 'loading'}}">
+            <view class="btn-loading">
+              <view class="loading-spinner-small"></view>
+              <text>正在下单...</text>
+            </view>
+          </block>
+          <block wx:else>
+            <text>确认购买</text>
+          </block>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

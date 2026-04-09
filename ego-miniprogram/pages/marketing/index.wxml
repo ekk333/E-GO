@@ -1,0 +1,67 @@
+<view class="marketing-index">
+  <!-- 顶部导航 -->
+  <view class="nav-bar">
+    <text class="nav-title">营销活动</text>
+  </view>
+
+  <!-- 活动分类 -->
+  <view class="activity-categories">
+    <view class="category-item" bindtap="goToCoupon">
+      <view class="category-icon coupon">
+        <image src="../../images/icon-coupon.png" class="icon" />
+      </view>
+      <text class="category-name">优惠券</text>
+    </view>
+    <view class="category-item" bindtap="goToFlashSale">
+      <view class="category-icon flash">
+        <image src="../../images/icon-flash.png" class="icon" />
+      </view>
+      <text class="category-name">限时秒杀</text>
+    </view>
+    <view class="category-item" bindtap="goToGroupBuying">
+      <view class="category-icon group">
+        <image src="../../images/icon-group.png" class="icon" />
+      </view>
+      <text class="category-name">团购优惠</text>
+    </view>
+  </view>
+
+  <!-- 推荐活动 -->
+  <view class="recommended-activities">
+    <view class="section-header">
+      <text class="section-title">推荐活动</text>
+    </view>
+    <view class="activity-list">
+      <view class="activity-item" wx:for="{{recommendedActivities}}" wx:key="id">
+        <image src="{{item.image}}" mode="aspectFill" class="activity-image" />
+        <view class="activity-info">
+          <text class="activity-title">{{item.title}}</text>
+          <text class="activity-desc">{{item.desc}}</text>
+          <text class="activity-time">{{item.startTime}} - {{item.endTime}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 优惠券列表 -->
+  <view class="coupon-section">
+    <view class="section-header">
+      <text class="section-title">我的优惠券</text>
+      <text class="section-more" bindtap="goToCoupon">查看全部</text>
+    </view>
+    <view class="coupon-list">
+      <view class="coupon-item" wx:for="{{coupons}}" wx:key="id">
+        <view class="coupon-left">
+          <text class="coupon-amount">¥{{item.amount}}</text>
+          <text class="coupon-condition">满{{item.minAmount}}元可用</text>
+        </view>
+        <view class="coupon-right">
+          <text class="coupon-name">{{item.name}}</text>
+          <text class="coupon-time">有效期至: {{item.endTime}}</text>
+          <view class="coupon-status" wx:if="{{item.status === 'used'}}">已使用</view>
+          <view class="coupon-status expired" wx:if="{{item.status === 'expired'}}">已过期</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

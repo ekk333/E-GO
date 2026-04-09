@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "财务报表",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black",
+  "backgroundTextStyle": "dark",
+  "enablePullDownRefresh": true
+}

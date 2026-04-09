@@ -1,0 +1,112 @@
+<view class="promotion-data-page">
+  <view class="filter-bar">
+    <view class="filter-item {{currentFilter === item.id ? 'active' : ''}}" wx:for="{{filters}}" wx:key="id" bindtap="switchFilter" data-filterid="{{item.id}}">
+      <text class="filter-text">{{item.name}}</text>
+    </view>
+  </view>
+
+  <view class="summary-section">
+    <view class="summary-header">
+      <text class="summary-title">📊 推广概览</text>
+      <text class="summary-period">{{currentFilter === 'day' ? '今日' : currentFilter === 'week' ? '本周' : '本月'}}</text>
+    </view>
+    <view class="summary-cards">
+      <view class="summary-card">
+        <text class="card-value">{{summary.totalShares}}</text>
+        <text class="card-label">推广次数</text>
+      </view>
+      <view class="summary-card">
+        <text class="card-value">{{summary.clickCount}}</text>
+        <text class="card-label">点击人数</text>
+      </view>
+      <view class="summary-card highlight">
+        <text class="card-value">{{summary.orderRate}}%</text>
+        <text class="card-label">转化率</text>
+      </view>
+    </view>
+    <view class="summary-cards second-row">
+      <view class="summary-card">
+        <text class="card-value">{{summary.orderCount}}</text>
+        <text class="card-label">成交订单</text>
+      </view>
+      <view class="summary-card">
+        <text class="card-value">¥{{summary.totalAmount}}</text>
+        <text class="card-label">成交金额</text>
+      </view>
+      <view class="summary-card">
+        <text class="card-value">¥{{summary.totalCommission}}</text>
+        <text class="card-label">带来佣金</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="chart-section">
+    <view class="section-title">📈 趋势图</view>
+    <view class="chart-container">
+      <view class="chart-y-axis">
+        <text>{{maxShareValue}}</text>
+        <text>{{halfMaxShareValue}}</text>
+        <text>0</text>
+      </view>
+      <view class="chart-bars">
+        <view class="bar-group" wx:for="{{chartLabels}}" wx:key="index">
+          <view class="bar-item">
+            <view class="bar bar-share" style="height: {{chartData.shares[index] / maxShareValue * 160}}px"></view>
+            <text class="bar-label-share">{{chartData.shares[index]}}</text>
+          </view>
+          <view class="bar-item">
+            <view class="bar bar-click" style="height: {{chartData.clicks[index] / maxShareValue * 160}}px"></view>
+            <text class="bar-label-click">{{chartData.clicks[index]}}</text>
+          </view>
+          <view class="bar-item">
+            <view class="bar bar-order" style="height: {{chartData.orders[index] / maxShareValue * 160}}px"></view>
+            <text class="bar-label-order">{{chartData.orders[index]}}</text>
+          </view>
+          <text class="bar-x-label">{{item}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="chart-legend">
+      <view class="legend-item">
+        <view class="legend-dot share"></view>
+        <text class="legend-text">推广次数</text>
+      </view>
+      <view class="legend-item">
+        <view class="legend-dot click"></view>
+        <text class="legend-text">点击人数</text>
+      </view>
+      <view class="legend-item">
+        <view class="legend-dot order"></view>
+        <text class="legend-text">成交订单</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="daily-section">
+    <view class="section-title">📋 每日明细</view>
+    <view class="daily-list">
+      <view class="daily-item" wx:for="{{dailyStats}}" wx:key="date" bindtap="viewShareDetail" data-date="{{item.date}}">
+        <text class="daily-date">{{item.date}}</text>
+        <view class="daily-stats">
+          <view class="daily-stat">
+            <text class="stat-value">{{item.shares}}</text>
+            <text class="stat-label">推广</text>
+          </view>
+          <view class="daily-stat">
+            <text class="stat-value">{{item.clicks}}</text>
+            <text class="stat-label">点击</text>
+          </view>
+          <view class="daily-stat">
+            <text class="stat-value">{{item.orders}}</text>
+            <text class="stat-label">订单</text>
+          </view>
+          <view class="daily-stat">
+            <text class="stat-value">¥{{item.amount}}</text>
+            <text class="stat-label">金额</text>
+          </view>
+        </view>
+        <text class="daily-arrow">›</text>
+      </view>
+    </view>
+  </view>
+</view>

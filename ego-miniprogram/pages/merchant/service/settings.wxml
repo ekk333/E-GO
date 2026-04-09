@@ -1,0 +1,158 @@
+<view class="container">
+  <view class="section">
+    <view class="section-title">工作时间</view>
+    <view class="setting-item">
+      <view class="setting-info">
+        <text class="setting-label">工作时间</text>
+        <text class="setting-desc">设置客服在线工作时间段</text>
+      </view>
+      <view class="time-range">
+        <input
+          class="time-input"
+          type="text"
+          value="{{settings.workTimeStart}}"
+          data-field="workTimeStart"
+          bindchange="onTimeChange"
+        />
+        <text class="time-separator">至</text>
+        <input
+          class="time-input"
+          type="text"
+          value="{{settings.workTimeEnd}}"
+          data-field="workTimeEnd"
+          bindchange="onTimeChange"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">自动回复</view>
+    <view class="setting-item">
+      <view class="setting-info">
+        <text class="setting-label">自动回复</text>
+        <text class="setting-desc">客服离线时自动发送回复</text>
+      </view>
+      <switch
+        checked="{{settings.autoReply}}"
+        bindchange="onSwitchChange"
+        data-field="autoReply"
+        color="#667eea"
+      />
+    </view>
+    <view class="setting-item" wx:if="{{settings.autoReply}}">
+      <view class="form-group">
+        <textarea
+          class="form-textarea"
+          placeholder="请输入自动回复内容..."
+          value="{{settings.autoReplyContent}}"
+          data-field="autoReplyContent"
+          bindinput="onInputChange"
+          bindblur="saveSettings"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">离线回复</view>
+    <view class="setting-item">
+      <view class="setting-info">
+        <text class="setting-label">离线自动回复</text>
+        <text class="setting-desc">非工作时间自动发送回复</text>
+      </view>
+      <switch
+        checked="{{settings.offlineReply}}"
+        bindchange="onSwitchChange"
+        data-field="offlineReply"
+        color="#667eea"
+      />
+    </view>
+    <view class="setting-item" wx:if="{{settings.offlineReply}}">
+      <view class="form-group">
+        <textarea
+          class="form-textarea"
+          placeholder="请输入离线回复内容..."
+          value="{{settings.offlineReplyContent}}"
+          data-field="offlineReplyContent"
+          bindinput="onInputChange"
+          bindblur="saveSettings"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-header">
+      <view class="section-title">快捷回复模板</view>
+      <view class="add-btn" bindtap="showAddReplyModal">+ 添加</view>
+    </view>
+    <view class="quick-reply-list">
+      <view
+        class="quick-reply-item"
+        wx:for="{{settings.quickReplies}}"
+        wx:key="id"
+      >
+        <text class="reply-content">{{item.content}}</text>
+        <view class="reply-actions">
+          <text class="action-icon" bindtap="editQuickReply" data-index="{{index}}">✏️</text>
+          <text class="action-icon" bindtap="deleteQuickReply" data-index="{{index}}">🗑️</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">公告设置</view>
+    <view class="form-group">
+      <textarea
+        class="form-textarea"
+        placeholder="设置客服中心公告..."
+        value="{{settings.noticeBoard}}"
+        data-field="noticeBoard"
+        bindinput="onInputChange"
+        bindblur="saveSettings"
+      />
+    </view>
+  </view>
+
+  <view class="action-section">
+    <view class="sync-btn" bindtap="syncToAccount">
+      <text class="sync-icon">🔄</text>
+      <text>同步至客服账号</text>
+    </view>
+    <view class="reset-btn" bindtap="resetSettings">重置为默认</view>
+  </view>
+
+  <view class="tip-section">
+    <text class="tip-icon">💡</text>
+    <view class="tip-content">
+      <text class="tip-title">设置说明</text>
+      <text class="tip-text">快捷回复可帮助客服快速响应用户，提高服务效率</text>
+    </view>
+  </view>
+</view>
+
+<view class="add-modal {{showAddReplyModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeAddReplyModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">{{editingQuickReply !== null ? '编辑快捷回复' : '添加快捷回复'}}</text>
+      <text class="modal-close" bindtap="closeAddReplyModal">×</text>
+    </view>
+    <view class="modal-body">
+      <view class="form-group">
+        <textarea
+          class="form-textarea"
+          placeholder="请输入快捷回复内容..."
+          value="{{newReplyContent}}"
+          bindinput="onReplyInput"
+        />
+      </view>
+    </view>
+    <view class="modal-footer">
+      <view class="cancel-btn" bindtap="closeAddReplyModal">取消</view>
+      <view class="submit-btn" bindtap="addQuickReply">确定</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "商家中心",
+  "navigationBarBackgroundColor": "#ff6700",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#f5f5f5",
+  "enablePullDownRefresh": false
+}
